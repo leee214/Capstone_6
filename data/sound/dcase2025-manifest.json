@@ -1,0 +1,25 @@
+{
+  "source": {
+    "doi": "10.5281/zenodo.15097779",
+    "title": "DCASE 2025 Challenge Task 2 Development Dataset",
+    "license": "cc-by-nc-sa-4.0"
+  },
+  "files": 2,
+  "bytes": 692579977,
+  "records": [
+    {
+      "name": "dev_fan.zip",
+      "bytes": 355989145,
+      "md5": "61b6aae6d5ebb8cb937faa86741fbf47",
+      "status": "downloaded",
+      "verified": "size + md5 vs Zenodo"
+    },
+    {
+      "name": "dev_gearbox.zip",
+      "bytes": 336590832,
+      "md5": "9542948d980fd575426f60f2a41060b8",
+      "status": "downloaded",
+      "verified": "size + md5 vs Zenodo"
+    }
+  ]
+}

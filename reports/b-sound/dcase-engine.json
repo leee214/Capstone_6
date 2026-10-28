@@ -1,0 +1,131 @@
+{
+  "fan": {
+    "A_clip_t2": {
+      "source": {
+        "auc": 0.6456,
+        "pauc": 0.5411,
+        "false_alarm": 0.02,
+        "detection": 0.04
+      },
+      "target_before": {
+        "auc": 0.546,
+        "pauc": 0.5432,
+        "false_alarm": 1.0,
+        "detection": 1.0
+      },
+      "target_registered": {
+        "auc": 0.5488,
+        "pauc": 0.5347,
+        "false_alarm": 0.0,
+        "detection": 0.06
+      }
+    },
+    "B_clip_knn": {
+      "source": {
+        "auc": 0.7112,
+        "pauc": 0.5032,
+        "false_alarm": 0.06,
+        "detection": 0.06
+      },
+      "target_before": {
+        "auc": 0.7216,
+        "pauc": 0.6926,
+        "false_alarm": 1.0,
+        "detection": 1.0
+      },
+      "target_registered": {
+        "auc": 0.552,
+        "pauc": 0.5032,
+        "false_alarm": 0.02,
+        "detection": 0.02
+      }
+    },
+    "C_frame_t2": {
+      "source": {
+        "auc": 0.5348,
+        "pauc": 0.4926,
+        "false_alarm": 0.06,
+        "detection": 0.02
+      },
+      "target_before": {
+        "auc": 0.514,
+        "pauc": 0.4779,
+        "false_alarm": 1.0,
+        "detection": 1.0
+      },
+      "target_registered": {
+        "auc": 0.5168,
+        "pauc": 0.4779,
+        "false_alarm": 0.3,
+        "detection": 0.18
+      }
+    }
+  },
+  "gearbox": {
+    "A_clip_t2": {
+      "source": {
+        "auc": 0.5984,
+        "pauc": 0.5074,
+        "false_alarm": 0.02,
+        "detection": 0.04
+      },
+      "target_before": {
+        "auc": 0.5748,
+        "pauc": 0.5432,
+        "false_alarm": 0.02,
+        "detection": 0.04
+      },
+      "target_registered": {
+        "auc": 0.586,
+        "pauc": 0.5368,
+        "false_alarm": 0.0,
+        "detection": 0.0
+      }
+    },
+    "B_clip_knn": {
+      "source": {
+        "auc": 0.57,
+        "pauc": 0.5011,
+        "false_alarm": 0.0,
+        "detection": 0.02
+      },
+      "target_before": {
+        "auc": 0.5892,
+        "pauc": 0.5705,
+        "false_alarm": 0.0,
+        "detection": 0.0
+      },
+      "target_registered": {
+        "auc": 0.5848,
+        "pauc": 0.5705,
+        "false_alarm": 0.0,
+        "detection": 0.0
+      }
+    },
+    "C_frame_t2": {
+      "source": {
+        "auc": 0.5852,
+        "pauc": 0.5179,
+        "false_alarm": 0.04,
+        "detection": 0.08
+      },
+      "target_before": {
+        "auc": 0.548,
+        "pauc": 0.52,
+        "false_alarm": 0.02,
+        "detection": 0.02
+      },
+      "target_registered": {
+        "auc": 0.5436,
+        "pauc": 0.5074,
+        "false_alarm": 0.0,
+        "detection": 0.0
+      }
+    }
+  },
+  "selection": {
+    "rule": "fan: mean of source AUC and registered target AUC",
+    "selected": "B_clip_knn"
+  },
+  "runtime_s": 128.3
+}

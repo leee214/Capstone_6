@@ -1,0 +1,172 @@
+"""중간 보고서 그림 생성 (Pillow). 결과: reports/b-sound/fig*.png
+
+fig1 서비스·시스템 흐름, fig2 상태별 평균 파워 스펙트럼, fig3 T² 관리도
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import features as F  # noqa: E402
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'reports/b-sound'
+FONT = 'C:/Windows/Fonts/malgun.ttf'
+BOLD = 'C:/Windows/Fonts/malgunbd.ttf'
+S = 2  # 해상도 배율
+
+
+def font(size, bold=False):
+    return ImageFont.truetype(BOLD if bold else FONT, size * S)
+
+
+def canvas(w, h):
+    img = Image.new('RGB', (w * S, h * S), 'white')
+    return img, ImageDraw.Draw(img)
+
+
+def text_center(d, box, txt, f, fill='black'):
+    x0, y0, x1, y1 = box
+    lines = txt.split('\n')
+    hs = [d.textbbox((0, 0), l, font=f)[3] for l in lines]
+    y = (y0 + y1) / 2 - sum(hs) / 2 - (len(lines) - 1) * 2 * S
+    for l, h in zip(lines, hs):
+        w = d.textlength(l, font=f)
+        d.text(((x0 + x1) / 2 - w / 2, y), l, font=f, fill=fill)
+        y += h + 4 * S
+
+
+def arrow(d, p0, p1, fill='#444'):
+    d.line([p0, p1], fill=fill, width=2 * S)
+    v = np.array(p1, float) - np.array(p0, float)
+    v /= np.linalg.norm(v)
+    n = np.array([-v[1], v[0]])
+    tip = np.array(p1, float)
+    a, b = tip - v * 9 * S + n * 5 * S, tip - v * 9 * S - n * 5 * S
+    d.polygon([tuple(tip), tuple(a), tuple(b)], fill=fill)
+
+
+def fig1():
+    img, d = canvas(900, 330)
+    f, fb = font(15), font(15, True)
+    top = [('① 상담·현장 진단', '#e8eef7'), ('② 설비 등록\n(QR·사양·녹음 위치)', '#e8eef7'),
+           ('③ 운전 조건별\n정상 소리 확보', '#e8eef7'), ('④ 설비 전용\n모델 구축', '#e8eef7')]
+    bottom = [('⑦ 정기 방문·재보정', '#f3f3f3'), ('⑥ 수리 피드백·\n불량 소리 축적', '#f3f3f3'),
+              ('⑤ 앱 제공·\n순회 점검(10초 녹음)', '#fbefe4')]
+    bw, bh, gap = 190, 70, 30
+    x = 20
+    boxes = []
+    for t, c in top:
+        b = (x * S, 30 * S, (x + bw) * S, (30 + bh) * S)
+        d.rounded_rectangle(b, radius=8 * S, fill=c, outline='#5a6f8f', width=2 * S)
+        text_center(d, b, t, fb)
+        boxes.append(b); x += bw + gap
+    for i in range(3):
+        arrow(d, (boxes[i][2], (boxes[i][1] + boxes[i][3]) / 2), (boxes[i + 1][0], (boxes[i][1] + boxes[i][3]) / 2))
+    xs = [boxes[3][0], boxes[1][0] + (boxes[2][0] - boxes[1][0]) // 2, boxes[0][0]]
+    xs = [boxes[3][0] - (bw + gap) * S * k for k in (0, 1, 2)][::-1]
+    bboxes = []
+    for (t, c), xx in zip(bottom, xs):
+        b = (xx, 150 * S, xx + bw * S, (150 + bh) * S)
+        d.rounded_rectangle(b, radius=8 * S, fill=c, outline='#5a6f8f', width=2 * S)
+        text_center(d, b, t, fb)
+        bboxes.append(b)
+    arrow(d, ((boxes[3][0] + boxes[3][2]) / 2, boxes[3][3]), ((bboxes[2][0] + bboxes[2][2]) / 2, bboxes[2][1]))
+    arrow(d, (bboxes[2][0], (bboxes[2][1] + bboxes[2][3]) / 2), (bboxes[1][2], (bboxes[1][1] + bboxes[1][3]) / 2))
+    arrow(d, (bboxes[1][0], (bboxes[1][1] + bboxes[1][3]) / 2), (bboxes[0][2], (bboxes[0][1] + bboxes[0][3]) / 2))
+    eng = (20 * S, 255 * S, 880 * S, 315 * S)
+    d.rounded_rectangle(eng, radius=8 * S, fill='#eef6ee', outline='#5f8f5f', width=2 * S)
+    text_center(d, eng, '[1단계, 등록 직후] STFT·로그 멜 특징 → 설비별 정상 기준(T² 관리도) 정상·이상 판정·추세\n'
+                        '[3단계, 불량 소리 축적 후 자동 적용] 원인 분류 → 확신도·판단 보류 → 원인별 점검 항목', f)
+    img.save(OUT / 'fig1_service_flow.png')
+
+
+def axes(d, box, xr, yr, xlabel, ylabel, xticks, yticks, f):
+    x0, y0, x1, y1 = box
+    d.rectangle(box, outline='#333', width=S)
+    tx = lambda v: x0 + (v - xr[0]) / (xr[1] - xr[0]) * (x1 - x0)
+    ty = lambda v: y1 - (v - yr[0]) / (yr[1] - yr[0]) * (y1 - y0)
+    for v in xticks:
+        d.line([(tx(v), y1), (tx(v), y1 + 4 * S)], fill='#333', width=S)
+        lab = f'{v:g}'
+        d.text((tx(v) - d.textlength(lab, font=f) / 2, y1 + 6 * S), lab, font=f, fill='#333')
+    for v in yticks:
+        d.line([(x0 - 4 * S, ty(v)), (x0, ty(v))], fill='#333', width=S)
+        d.line([(x0, ty(v)), (x1, ty(v))], fill='#eeeeee', width=S)
+        lab = f'{v:g}'
+        d.text((x0 - 8 * S - d.textlength(lab, font=f), ty(v) - 8 * S), lab, font=f, fill='#333')
+    d.text(((x0 + x1) / 2 - d.textlength(xlabel, font=f) / 2, y1 + 26 * S), xlabel, font=f, fill='#333')
+    tmp = Image.new('RGBA', (int(d.textlength(ylabel, font=f)) + 4, 24 * S), (255, 255, 255, 0))
+    ImageDraw.Draw(tmp).text((0, 0), ylabel, font=f, fill='#333')
+    return tx, ty, tmp.rotate(90, expand=True)
+
+
+def fig2(results):
+    s = results['S1_spectrum']
+    freqs = np.array(s['freqs_hz'])
+    img, d = canvas(620, 360)
+    f = font(12)
+    box = (70 * S, 20 * S, 600 * S, 300 * S)
+    series = [('Healthy', '#222222', '정상'), ('LIV', '#c0392b', '흡입 밸브 누설'),
+              ('NRV', '#2e86c1', '역지 밸브'), ('Bearing', '#27ae60', '베어링')]
+    allv = np.concatenate([np.array(s['mean_psd_db'][k]) for k, _, _ in series])
+    lo, hi = np.floor(allv.min() / 10) * 10, np.ceil(allv.max() / 10) * 10
+    tx, ty, ylab = axes(d, box, (0, 5000), (lo, hi), '주파수 (Hz)', '파워 스펙트럼 밀도 (dB)',
+                        [0, 1000, 2000, 3000, 4000, 5000], list(np.arange(lo, hi + 1, 10)), f)
+    img.paste(ylab, (8 * S, 90 * S), ylab)
+    for k, c, _ in series:
+        v = np.array(s['mean_psd_db'][k])
+        keep = freqs <= 5000
+        d.line([(tx(a), ty(b)) for a, b in zip(freqs[keep], v[keep])], fill=c, width=2 * S)
+    y = 28
+    for k, c, name in series:
+        d.line([(440 * S, (y + 8) * S), (470 * S, (y + 8) * S)], fill=c, width=3 * S)
+        d.text((476 * S, y * S), name, font=f, fill='#222')
+        y += 18
+    img.save(OUT / 'fig2_psd.png')
+
+
+def fig3(results):
+    """Hotelling T²(마할라노비스 거리) 관리도: 시험 녹음 순서대로 점수와 관리한계(UCL)."""
+    t = results['S4_anomaly']['_t2_scores']
+    score, label, ucl = np.array(t['score']), np.array(t['label']), t['ucl']
+    order = [i for i in range(len(label)) if label[i] == 'Healthy'][:20] +             [i for i in range(len(label)) if label[i] == 'LIV'][:10] +             [i for i in range(len(label)) if label[i] == 'Bearing'][:10]
+    vals = np.log10(score[order])
+    img, d = canvas(620, 350)
+    f = font(12)
+    box = (70 * S, 20 * S, 600 * S, 270 * S)
+    lo, hi = np.floor(min(vals.min(), np.log10(ucl)) * 2) / 2 - 0.5, np.ceil(vals.max() * 2) / 2
+    n = len(vals)
+    yt = list(np.arange(lo, hi + 0.01, 0.5))
+    tx, ty, ylab = axes(d, box, (0, n + 1), (lo, hi), '시험 녹음 순서', 'log10 T² (마할라노비스 거리)',
+                        list(range(0, n + 1, 5)), yt, f)
+    img.paste(ylab, (8 * S, 60 * S), ylab)
+    d.line([(box[0], ty(np.log10(ucl))), (box[2], ty(np.log10(ucl)))], fill='#c0392b', width=S * 2)
+    d.text((box[0] + 6 * S, ty(np.log10(ucl)) - 18 * S), 'UCL (검증 정상 99%)', font=f, fill='#c0392b')
+    prev = None
+    for k, (v, i) in enumerate(zip(vals, order), 1):
+        p = (tx(k), ty(v))
+        if prev:
+            d.line([prev, p], fill='#999999', width=S)
+        col = '#2e86c1' if label[i] == 'Healthy' else '#c0392b'
+        d.ellipse([p[0] - 4 * S, p[1] - 4 * S, p[0] + 4 * S, p[1] + 4 * S], fill=col)
+        prev = p
+    d.ellipse([84 * S, 329 * S, 94 * S, 339 * S], fill='#2e86c1')
+    d.text((100 * S, 324 * S), '정상 시험 녹음(20개)', font=f, fill='#222')
+    d.ellipse([250 * S, 329 * S, 260 * S, 339 * S], fill='#c0392b')
+    d.text((266 * S, 324 * S), '불량 시험 녹음(흡입 밸브 누설 10개, 베어링 10개)', font=f, fill='#222')
+    img.save(OUT / 'fig3_t2_chart.png')
+
+
+def main():
+    results = json.loads((OUT / 'results.json').read_text(encoding='utf-8'))
+    fig1(); fig2(results); fig3(results)
+    print('figures written')
+
+
+if __name__ == '__main__':
+    main()

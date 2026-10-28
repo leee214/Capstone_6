@@ -1,0 +1,21 @@
+{
+  "sources": {
+    "air-compressor": {
+      "url": "https://www.mathworks.com/supportfiles/audio/AirCompressorDataset/AirCompressorDataset.zip",
+      "license": "redistribution and use permitted; retain copyright notice; cite Verma et al., IEEE Trans. Reliability 65(1) 2016"
+    }
+  },
+  "files": 1,
+  "bytes": 171115842,
+  "records": [
+    {
+      "dataset": "air-compressor",
+      "name": "AirCompressorDataset.zip",
+      "bytes": 171115842,
+      "sha256": "a6f227bcc8004a46a72830427db5d5bcd26e9eb699a4da41c756bb50a8a17857",
+      "status": "skipped",
+      "source": "https://www.mathworks.com/supportfiles/audio/AirCompressorDataset/AirCompressorDataset.zip",
+      "verified": "size vs server Content-Length; sha256 recorded"
+    }
+  ]
+}
