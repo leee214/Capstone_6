@@ -22,3 +22,10 @@ venv/
 .claude/settings.local.json
 Thumbs.db
 desktop.ini
+
+# 개인 리포트(공통 + 개인 A)가 포함된 판과 그 원본·전용 그림은 올리지 않는다. 공통본(_공통)만 올린다.
+docs/report/중간_테크니컬리포트_소리기반_설비진단.docx
+docs/report/중간_테크니컬리포트_소리기반_설비진단.pdf
+sound/personal_report.py
+reports/b-sound/fig5_app_more.png
+reports/b-sound/fig6_app_architecture.png

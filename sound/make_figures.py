@@ -162,9 +162,50 @@ def fig3(results):
     img.save(OUT / 'fig3_t2_chart.png')
 
 
+def fig6():
+    """현장 앱 구조: 녹음·판정 파이프라인(위), 저장·동기화(아래), 화면 계층(왼쪽)."""
+    img, d = canvas(900, 360)
+    f, fb, fs = font(12), font(12, True), font(10)
+    blue, green, gray = ('#e8eef7', '#5a6f8f'), ('#eef6ee', '#5f8f5f'), ('#f3f3f3', '#8a8a8a')
+
+    def box(x, y, w, h, title, sub, col):
+        b = (x * S, y * S, (x + w) * S, (y + h) * S)
+        d.rounded_rectangle(b, radius=8 * S, fill=col[0], outline=col[1], width=2 * S)
+        text_center(d, (b[0], b[1], b[2], b[1] + (h * 0.55) * S), title, fb)
+        text_center(d, (b[0], b[1] + (h * 0.45) * S, b[2], b[3]), sub, fs, fill='#444')
+        return b
+
+    def right(a, b):
+        arrow(d, (a[2], (a[1] + a[3]) / 2), (b[0], (b[1] + b[3]) / 2))
+
+    ui = box(14, 20, 150, 320, '화면 계층', 'Jetpack Compose\nNavigation (19 경로)\nViewModel (Hilt)\n\n상태 단방향 흐름\nUI ← StateFlow', gray)
+    y1, h = 30, 72
+    mic = box(190, y1, 120, h, '녹음', 'AudioRecord\nUNPROCESSED 48 kHz', blue)
+    dec = box(330, y1, 120, h, '3:1 데시메이션', 'FIR 저역통과\n→ 16 kHz PCM', blue)
+    qc = box(470, y1, 120, h, '품질 검사', '길이·크기\n클리핑·무음', blue)
+    feat = box(610, y1, 130, h, '특징 추출', 'STFT 1024/512\n로그 멜 64 → 129차원', blue)
+    t2 = box(760, y1, 126, h, 'T² 판정', '정밀도 행렬 P 사용\nT² > UCL 이면 이상', blue)
+    for a, b in ((mic, dec), (dec, qc), (qc, feat), (feat, t2)):
+        right(a, b)
+    base = box(760, 150, 126, 64, '설비 기준 파일', 'μ · P · UCL (조건별)\nfloat32, 약 67 KB', green)
+    arrow(d, ((base[0] + base[2]) / 2, base[1]), ((t2[0] + t2[2]) / 2, t2[3]))
+    db = box(470, 150, 150, 64, '로컬 DB (Room)', '점검·녹음 경로·결과\n동기화 상태', green)
+    arrow(d, (t2[0] + 20 * S, t2[3]), (db[2], (db[1] + db[3]) / 2))
+    wm = box(470, 262, 150, 64, 'WorkManager', '네트워크 연결 시\n지수 백오프 재시도', green)
+    arrow(d, ((db[0] + db[2]) / 2, db[3]), ((wm[0] + wm[2]) / 2, wm[1]))
+    srv = box(660, 262, 226, 64, '서비스 서버 API', 'POST /inspections · /repairs\nGET /machines/{id}/model', gray)
+    right(wm, srv)
+    arrow(d, ((srv[0] + srv[2]) / 2 + 40 * S, srv[1]), ((base[0] + base[2]) / 2, base[3]))
+    model3d = box(190, 150, 250, 64, '3D 녹음 위치 (SceneView)', 'GLB 모델 + rec_point 노드\nFilament PBR 렌더', gray)
+    cam = box(190, 262, 250, 64, '카메라 (CameraX)', 'QR·명판 인식(ML Kit)\n등록 사진 겹침 정합', gray)
+    for b in (mic, model3d, cam):
+        arrow(d, (ui[2], (b[1] + b[3]) / 2), (b[0], (b[1] + b[3]) / 2))
+    img.save(OUT / 'fig6_app_architecture.png')
+
+
 def main():
     results = json.loads((OUT / 'results.json').read_text(encoding='utf-8'))
-    fig1(); fig2(results); fig3(results)
+    fig1(); fig2(results); fig3(results); fig6()
     print('figures written')
 
 

@@ -1,0 +1,16 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.cxx/
+*.apk
+*.aab
+
+# 아트 작업 중간물(최종 리소스는 app/src/main/res, assets/models에 있음)
+art/source/
+art/render/
+art/final/
+art/screens/

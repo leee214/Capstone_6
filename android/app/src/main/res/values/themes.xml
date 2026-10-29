@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 화면은 Compose 테마(ui/theme)가 그린다. 여기서는 시작 화면 배경과 상태 표시줄만 정한다. -->
+    <style name="Theme.FactoryGuardian" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fg_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

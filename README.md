@@ -40,12 +40,13 @@ docs/
   TEAM_AGENT_GUIDE.md   팀원·AI 도구 작업 규칙
   team.md               개발 역할 분담
   CHANGELOG.md          날짜별 변경 기록(무엇을/어떻게/결과/왜)
-  report/               중간 테크니컬 리포트(.docx, .pdf)
+  report/               중간 테크니컬 리포트 공통본(_공통.docx, .pdf)
   reports/              조사 자료(공개 소리 데이터 조사)
 data/sound/             다운로드 기록(크기·해시). 데이터 파일 자체는 없음
 scripts/                데이터 다운로드·검증 스크립트
 sound/                  진단 엔진·실험·그림·보고서 생성 코드
 reports/b-sound/        실험 결과 JSON, 보고서 그림
+android/                현장 앱(Kotlin, Jetpack Compose, SceneView). 빌드는 ASCII 경로에서(art/build_install.ps1)
 ```
 
 ## 5. 실행 방법
@@ -58,7 +59,7 @@ python sound/run_experiments.py            # 공기압축기 실험 → reports/
 python sound/dcase_experiments.py          # DCASE 기법 비교 → dcase-results.json
 python sound/dcase_engine_select.py        # DCASE 엔진 후보·새 조건 등록 → dcase-engine.json (약 2분)
 python sound/make_figures.py               # 그림 1~3
-python sound/build_report.py               # docs/report/*.docx (PDF는 Word로 내보내기)
+python sound/build_report.py               # docs/report/*_공통.docx (PDF는 Word로 내보내기)
 ```
 
 - 데이터 기본 위치는 `<홈>/fg-data/sound`. 다른 곳이면 환경 변수 `FG_DATA_SOUND`로 지정한다.
@@ -79,11 +80,12 @@ python sound/build_report.py               # docs/report/*.docx (PDF는 Word로 
 | 소리 데이터(zip·wav) | 용량, 라이선스(DCASE는 비상업) | [docs/DATA.md](docs/DATA.md)의 스크립트로 받는다 |
 | 과목 안내서·원래 명세서 PDF | 과목 자료 | 팀 공유 드라이브 |
 | `__pycache__`, 가상환경, Word 임시 파일 | 생성물 | — |
+| 개인 리포트 포함판, `sound/personal_report.py` | 개인 제출물 | 각자 로컬 |
 
 ## 7. 남은 작업
 
 1. 소음에 강한 특징(사전학습 음향 임베딩) 비교
-2. 휴대폰 웹앱, 서비스 서버·DB, 관리자 웹
+2. 현장 앱 녹음·휴대폰 내 판정·동기화 모듈, 서비스 서버·DB, 관리자 웹
 3. 휴대폰 재녹음 실측 시험 세트, 실제 설비 녹음
 4. 확신도 보정·판단 보류·미등록 유형 판별
 
