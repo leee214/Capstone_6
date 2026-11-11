@@ -1,0 +1,358 @@
+{
+  "primary": "trained_supported_fusion",
+  "epochs": 18,
+  "seed": 20261109,
+  "calibration_percentile": 95,
+  "target_criterion": {
+    "max_false_alarms_of_50": 2,
+    "min_detections_of_50": 40
+  },
+  "environment": {
+    "python": "3.13.3",
+    "torch": "2.11.0+cpu"
+  },
+  "exploratory_repeat": true,
+  "machines": {
+    "fan": {
+      "within_condition": {
+        "legacy_t2": {
+          "source": {
+            "auc": 0.6456,
+            "pauc": 0.5411,
+            "false_alarm": 0.02,
+            "detection": 0.04
+          },
+          "target": {
+            "auc": 0.5488,
+            "pauc": 0.5347,
+            "false_alarm": 0.0,
+            "detection": 0.06
+          }
+        },
+        "ae_reference": {
+          "source": {
+            "auc": 0.5844,
+            "pauc": 0.4968,
+            "false_alarm": 0.06,
+            "detection": 0.04,
+            "threshold": 1.0535485765167758,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5376,
+            "pauc": 0.4779,
+            "false_alarm": 0.16,
+            "detection": 0.1,
+            "threshold": 2.242684213215637,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "contrastive_knn": {
+          "source": {
+            "auc": 0.5772,
+            "pauc": 0.4989,
+            "false_alarm": 0.06,
+            "detection": 0.06,
+            "threshold": 0.7922274554376275,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5428,
+            "pauc": 0.48,
+            "false_alarm": 0.18,
+            "detection": 0.06,
+            "threshold": 2.1420891724836117,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "contrastive_supported": {
+          "source": {
+            "auc": 0.586,
+            "pauc": 0.4989,
+            "false_alarm": 0.06,
+            "detection": 0.06,
+            "threshold": 0.7834768205850492,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5644,
+            "pauc": 0.4884,
+            "false_alarm": 0.18,
+            "detection": 0.08,
+            "threshold": 2.291724024951048,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "logmel_supported": {
+          "source": {
+            "auc": 0.7348,
+            "pauc": 0.5558,
+            "false_alarm": 0.06,
+            "detection": 0.16,
+            "threshold": 1.2709749741992697,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.6032,
+            "pauc": 0.5284,
+            "false_alarm": 0.04,
+            "detection": 0.06,
+            "threshold": 0.6421046530595286,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "reconstruction_error": {
+          "source": {
+            "auc": 0.5716,
+            "pauc": 0.4926,
+            "false_alarm": 0.08,
+            "detection": 0.06,
+            "threshold": 0.7423017464376972,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.57,
+            "pauc": 0.5726,
+            "false_alarm": 0.02,
+            "detection": 0.14,
+            "threshold": 0.8328884982197489,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "trained_supported_fusion": {
+          "source": {
+            "auc": 0.6492,
+            "pauc": 0.5116,
+            "false_alarm": 0.06,
+            "detection": 0.06,
+            "threshold": 0.8134992175413401,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5736,
+            "pauc": 0.4842,
+            "false_alarm": 0.16,
+            "detection": 0.06,
+            "threshold": 1.7302260646085017,
+            "normal": 50,
+            "anomaly": 50
+          }
+        }
+      },
+      "dcase": {
+        "ae_reference": {
+          "pauc": 0.4868,
+          "auc_source": 0.497,
+          "auc_target": 0.604
+        },
+        "contrastive_knn": {
+          "pauc": 0.4863,
+          "auc_source": 0.5206,
+          "auc_target": 0.5998
+        },
+        "contrastive_supported": {
+          "pauc": 0.4879,
+          "auc_source": 0.5138,
+          "auc_target": 0.6348
+        },
+        "logmel_supported": {
+          "pauc": 0.5405,
+          "auc_source": 0.8004,
+          "auc_target": 0.502
+        },
+        "reconstruction_error": {
+          "pauc": 0.5247,
+          "auc_source": 0.5514,
+          "auc_target": 0.5616
+        },
+        "trained_supported_fusion": {
+          "pauc": 0.4905,
+          "auc_source": 0.5804,
+          "auc_target": 0.6336
+        }
+      }
+    },
+    "gearbox": {
+      "within_condition": {
+        "legacy_t2": {
+          "source": {
+            "auc": 0.5984,
+            "pauc": 0.5074,
+            "false_alarm": 0.02,
+            "detection": 0.04
+          },
+          "target": {
+            "auc": 0.586,
+            "pauc": 0.5368,
+            "false_alarm": 0.0,
+            "detection": 0.0
+          }
+        },
+        "ae_reference": {
+          "source": {
+            "auc": 0.62,
+            "pauc": 0.5221,
+            "false_alarm": 0.02,
+            "detection": 0.06,
+            "threshold": 1.2255803259567544,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5852,
+            "pauc": 0.5326,
+            "false_alarm": 0.08,
+            "detection": 0.18,
+            "threshold": 1.194573979937586,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "contrastive_knn": {
+          "source": {
+            "auc": 0.4792,
+            "pauc": 0.5095,
+            "false_alarm": 0.06,
+            "detection": 0.1,
+            "threshold": 0.945306628369555,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5516,
+            "pauc": 0.5347,
+            "false_alarm": 0.02,
+            "detection": 0.04,
+            "threshold": 0.8580352398514397,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "contrastive_supported": {
+          "source": {
+            "auc": 0.4832,
+            "pauc": 0.5095,
+            "false_alarm": 0.06,
+            "detection": 0.1,
+            "threshold": 0.9782604957254977,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.58,
+            "pauc": 0.5432,
+            "false_alarm": 0.0,
+            "detection": 0.04,
+            "threshold": 0.8396034656459584,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "logmel_supported": {
+          "source": {
+            "auc": 0.5768,
+            "pauc": 0.5074,
+            "false_alarm": 0.06,
+            "detection": 0.06,
+            "threshold": 1.2879234400969801,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5644,
+            "pauc": 0.5389,
+            "false_alarm": 0.1,
+            "detection": 0.16,
+            "threshold": 1.5436639024836212,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "reconstruction_error": {
+          "source": {
+            "auc": 0.5364,
+            "pauc": 0.5116,
+            "false_alarm": 0.06,
+            "detection": 0.08,
+            "threshold": 2.1221340263711026,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5288,
+            "pauc": 0.4989,
+            "false_alarm": 0.02,
+            "detection": 0.02,
+            "threshold": 2.7868097366574833,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "trained_supported_fusion": {
+          "source": {
+            "auc": 0.4984,
+            "pauc": 0.5242,
+            "false_alarm": 0.04,
+            "detection": 0.08,
+            "threshold": 1.0600162172266918,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.578,
+            "pauc": 0.5537,
+            "false_alarm": 0.04,
+            "detection": 0.1,
+            "threshold": 0.7732711113555201,
+            "normal": 50,
+            "anomaly": 50
+          }
+        }
+      },
+      "dcase": {
+        "ae_reference": {
+          "pauc": 0.5274,
+          "auc_source": 0.5028,
+          "auc_target": 0.6672
+        },
+        "contrastive_knn": {
+          "pauc": 0.5153,
+          "auc_source": 0.4064,
+          "auc_target": 0.6322
+        },
+        "contrastive_supported": {
+          "pauc": 0.5153,
+          "auc_source": 0.4212,
+          "auc_target": 0.6666
+        },
+        "logmel_supported": {
+          "pauc": 0.5216,
+          "auc_source": 0.4438,
+          "auc_target": 0.6692
+        },
+        "reconstruction_error": {
+          "pauc": 0.5132,
+          "auc_source": 0.4156,
+          "auc_target": 0.6486
+        },
+        "trained_supported_fusion": {
+          "pauc": 0.5384,
+          "auc_source": 0.4838,
+          "auc_target": 0.6292
+        }
+      }
+    }
+  },
+  "runtime_s": 189.1
+}

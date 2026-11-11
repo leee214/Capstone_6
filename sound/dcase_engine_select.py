@@ -10,6 +10,8 @@
      UCL = 10개 각각을 나머지 9개(또는 나머지 기억)로 평가한 점수의 최댓값.
    등록 전(기준 조건 기준·UCL 그대로)과 비교한다.
  - 선택: 팬에서 (기준 조건 AUC + 등록 후 새 조건 AUC) / 2가 가장 높은 후보. 기어박스는 선택에 쓰지 않고 확인에만 쓴다.
+ - 불확실성: 각 기계에서 후보끼리 선택 점수 차이의 95% 구간을 시험 녹음 부트스트랩(조건·정상/이상별 복원 추출,
+   2,000회, 시드 0, 같은 표본을 모든 후보에 공통 적용)으로 구한다.
 """
 import json
 import sys
@@ -28,6 +30,7 @@ import features as F  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'reports/b-sound/dcase-engine.json'
 CONTEXT = 5
+N_BOOT = 2000
 
 
 def frames_of(x):
@@ -66,7 +69,7 @@ def run(machine):
     fit, val = src[~is_val], src[is_val]
     tgt = np.where((data['split'] == 'train') & (data['domain'] == 'target'))[0]
     test = data['split'] == 'test'
-    result = {}
+    result, scores = {}, {}
 
     # (A)(B) 녹음 단위 특징
     clip = np.array([F.clip_features(w) for w in data['waves']])
@@ -77,6 +80,7 @@ def run(machine):
     s_tgt = quad(z - c_t, lw.precision_)
     loo = [quad((z[[i]] - z[[j for j in tgt if j != i]].mean(0)), lw.precision_)[0] for i in tgt]
     result['A_clip_t2'] = evaluate(data, fit, val, tgt, test, s_src, s_tgt, np.percentile(s_src[val], 99), max(loo))
+    scores['A_clip_t2'] = (s_src, s_tgt)
 
     nn_src = NearestNeighbors(n_neighbors=1).fit(z[fit])
     k_src = nn_src.kneighbors(z)[0][:, 0]
@@ -87,6 +91,7 @@ def run(machine):
     k_reg = np.where(self_hit, dist[:, 1], dist[:, 0])
     result['B_clip_knn'] = evaluate(data, fit, val, tgt, test, k_src, k_reg,
                                     np.percentile(k_src[val], 99), k_reg[tgt].max())
+    scores['B_clip_knn'] = (k_src, k_reg)
 
     # (C) 프레임 특징 + 프레임별 T²
     frames = [frames_of(w) for w in data['waves']]
@@ -100,19 +105,62 @@ def run(machine):
     f_tgt = np.array([quad(f - c_tf, lwf.precision_).mean() for f in zf])
     loo_f = [quad(zf[i] - tgt_mean([j for j in tgt if j != i]), lwf.precision_).mean() for i in tgt]
     result['C_frame_t2'] = evaluate(data, fit, val, tgt, test, f_src, f_tgt, np.percentile(f_src[val], 99), max(loo_f))
+    scores['C_frame_t2'] = (f_src, f_tgt)
+    result['bootstrap'] = bootstrap(data, test, scores)
     return result
+
+
+def bootstrap(data, test, scores):
+    """선택 점수 (기준 AUC + 등록 후 새 조건 AUC) / 2의 후보 간 차이와 95% 구간."""
+    rng = np.random.default_rng(0)
+    groups = {}
+    for dom in ('source', 'target'):
+        m = np.where(test & (data['domain'] == dom))[0]
+        y = (data['label'][m] == 'anomaly').astype(int)
+        groups[dom] = (m, y, [np.where(y == c)[0] for c in (0, 1)])
+
+    def rule_score(name, picks):
+        s_src, s_tgt = scores[name]
+        aucs = []
+        for dom, score in (('source', s_src), ('target', s_tgt)):
+            m, y, _ = groups[dom]
+            i = picks[dom]
+            aucs.append(roc_auc_score(y[i], score[m][i]))
+        return (aucs[0] + aucs[1]) / 2
+
+    names = list(scores)
+    full = {dom: np.arange(len(groups[dom][0])) for dom in groups}
+    point = {n: rule_score(n, full) for n in names}
+    boots = {n: [] for n in names}
+    for _ in range(N_BOOT):
+        picks = {dom: np.concatenate([rng.choice(c, len(c)) for c in groups[dom][2]]) for dom in groups}
+        for n in names:
+            boots[n].append(rule_score(n, picks))
+    boots = {n: np.array(v) for n, v in boots.items()}
+    out = {'rule_score': {n: round(float(v), 4) for n, v in point.items()}, 'diff_ci95': {}}
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            d = boots[b] - boots[a]
+            out['diff_ci95'][f'{b}-{a}'] = dict(diff=round(float(point[b] - point[a]), 4),
+                                               lo=round(float(np.percentile(d, 2.5)), 4),
+                                               hi=round(float(np.percentile(d, 97.5)), 4))
+    return out
 
 
 def main():
     started = time.time()
     out = {m: run(m) for m in ('fan', 'gearbox')}
-    choice = max(out['fan'], key=lambda k: (out['fan'][k]['source']['auc'] + out['fan'][k]['target_registered']['auc']) / 2)
+    cands = [k for k in out['fan'] if k != 'bootstrap']
+    choice = max(cands, key=lambda k: (out['fan'][k]['source']['auc'] + out['fan'][k]['target_registered']['auc']) / 2)
     out['selection'] = dict(rule='fan: mean of source AUC and registered target AUC', selected=choice)
     out['runtime_s'] = round(time.time() - started, 1)
     OUT.write_text(json.dumps(out, indent=2) + '\n', encoding='utf-8')
     for m in ('fan', 'gearbox'):
         print(m)
         for k, v in out[m].items():
+            if k == 'bootstrap':
+                print('  bootstrap', v)
+                continue
             print(f'  {k:12s} ' + ' | '.join(f'{d}: AUC {v[d]["auc"]:.3f} FA {v[d]["false_alarm"]:.2f} DET {v[d]["detection"]:.2f}'
                                               for d in ('source', 'target_before', 'target_registered')))
     print('selected', choice, 'runtime', out['runtime_s'])

@@ -1,6 +1,6 @@
 """중간고사 대체 테크니컬 리포트(Word) 생성. 수치는 reports/b-sound/의 results.json, dcase-*.json에서 읽는다.
 
-출력: docs/report/중간_테크니컬리포트_소리기반_설비진단.docx
+출력: docs/report/중간_테크니컬리포트_소리기반_설비진단_공통.docx
 """
 import json
 import re
@@ -17,10 +17,10 @@ from docx.shared import Cm, Pt, RGBColor
 ROOT = Path(__file__).resolve().parents[1]
 R = json.loads((ROOT / 'reports/b-sound/results.json').read_text(encoding='utf-8'))
 DC = json.loads((ROOT / 'reports/b-sound/dcase-engine.json').read_text(encoding='utf-8'))
+CANDS = ('A_clip_t2', 'B_clip_knn', 'C_frame_t2')  # dcase-engine.json의 엔진 후보
 DX = json.loads((ROOT / 'reports/b-sound/dcase-results.json').read_text(encoding='utf-8'))
 FIG = ROOT / 'reports/b-sound'
-OUT = ROOT / 'docs/report/중간_테크니컬리포트_소리기반_설비진단.docx'          # 공통 + 개인 리포트
-OUT_COMMON = ROOT / 'docs/report/중간_테크니컬리포트_소리기반_설비진단_공통.docx'  # 공통 부분만
+OUT = ROOT / 'docs/report/중간_테크니컬리포트_소리기반_설비진단_공통.docx'
 FONT = '맑은 고딕'
 BODY = 9
 
@@ -153,9 +153,7 @@ def set_columns(section, num):
     cols.set(qn('w:space'), '425')
 
 
-def build(with_personal=True, out=OUT):
-    if with_personal and personal_app_report is None:
-        return
+def build(out=OUT):
     doc = Document()
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
@@ -175,7 +173,12 @@ def build(with_personal=True, out=OUT):
     s4 = R['S4_anomaly']; s3b = R['S3_block_split']
     fan_a, gear_a = DC['fan']['A_clip_t2'], DC['gearbox']['A_clip_t2']
     t2_aucs = [v[d]['auc'] for v in (fan_a, gear_a) for d in ('source', 'target_registered')]
-    all_aucs = [DC[m][k][d]['auc'] for m in ('fan', 'gearbox') for k in DC[m] for d in ('source', 'target_registered')]
+    all_aucs = [DC[m][k][d]['auc'] for m in ('fan', 'gearbox') for k in CANDS for d in ('source', 'target_registered')]
+    bs_f, bs_g = DC['fan']['bootstrap']['diff_ci95']['B_clip_knn-A_clip_t2'], DC['gearbox']['bootstrap']['diff_ci95']['B_clip_knn-A_clip_t2']
+    rs_f = DC['fan']['bootstrap']['rule_score']
+    sel_text = (f'사전에 정한 선택 규칙(팬의 기준 AUC와 등록 후 새 조건 AUC의 평균)으로는 kNN({rs_f["B_clip_knn"]:.3f})이 '
+                f'T²({rs_f["A_clip_t2"]:.3f})보다 높았으나 부트스트랩 차이 95% 구간({bs_f["lo"]:+.3f}~{bs_f["hi"]:+.3f})이 '
+                '0을 포함하고 기어박스에서는 T²가 높아, 오경보가 적고 조건 등록이 단순한 T²를 쓴다.')
     abstract = (
         '중소 공장은 상시 감시 센서 없이 숙련자의 청각에 의존하는 순회 점검을 한다. 본 연구는 설비를 방문 등록하고 휴대폰 '
         '10초 녹음으로 진단하는 1:1 맞춤형 소리 진단 서비스를 제안한다. 불량 소리는 처음부터 확보하기 어려우므로 등록 직후에는 '
@@ -373,7 +376,8 @@ def build(with_personal=True, out=OUT):
     names6 = dict(A_clip_t2='T²(제안)', B_clip_knn='kNN', C_frame_t2='프레임 T²')
     rows = [['기계', '방법', 'AUC 기준/새', '새 조건 오경보 등록 전→후', '검출 기준/새']]
     for m, mk in (('fan', '팬'), ('gearbox', '기어박스')):
-        for k, v in DC[m].items():
+        for k in CANDS:
+            v = DC[m][k]
             rows.append([mk, names6[k], f'{v["source"]["auc"]:.2f} / {v["target_registered"]["auc"]:.2f}',
                          f'{pct(v["target_before"]["false_alarm"], 0)} → {pct(v["target_registered"]["false_alarm"], 0)}',
                          f'{pct(v["source"]["detection"], 0)} / {pct(v["target_registered"]["detection"], 0)}'])
@@ -383,9 +387,9 @@ def build(with_personal=True, out=OUT):
          f'그대로 쓰면 팬에서 정상의 {pct(fan_a["target_before"]["false_alarm"], 0)}가 이상으로 판정되었고, 새 조건 정상 10개로 '
          f'조건별 기준을 정하면 {pct(fan_a["target_registered"]["false_alarm"], 0)}가 되었다. 기어박스는 조건이 바뀌어도 오경보가 '
          f'늘지 않았다. 그러나 AUC는 {min(all_aucs):.2f}~{max(all_aucs):.2f}, T² 관리한계 기준 검출률은 '
-         f'{pct(min(det_t2), 0)}~{pct(max(det_t2), 0)}였고 방법 간 우열은 기계마다 달랐다. 구간별 대역 에너지 X̄-R 관리도는 두 '
+         f'{pct(min(det_t2), 0)}~{pct(max(det_t2), 0)}였다. 구간별 대역 에너지 X̄-R 관리도는 두 '
          f'기계 모두 기준 조건 정상의 {pct(min(DX[m]["methods"]["xbar_r"]["source"]["false_alarm"] for m in ("fan", "gearbox")), 0)}를 '
-         '이상으로 판정하였다.', indent=True)
+         '이상으로 판정하였다. ' + sel_text, indent=True)
 
     heading(doc, '5. 고 찰')
     para(doc, '공기압축기는 단일 설비·단일 운전 조건이고 정상·불량 차이가 넓은 대역에 크게 나타나 성능이 높았다. 공장 소음이 섞인 '
@@ -426,30 +430,16 @@ def build(with_personal=True, out=OUT):
         '[10] D. C. Montgomery, Introduction to Statistical Quality Control, Wiley.',
         '[11] P. Welch, "The use of fast Fourier transform for the estimation of power spectra," IEEE Trans. Audio '
         'Electroacoustics, vol. 15, no. 2, pp. 70–73, 1967.',
-        '[12] Google, "Android 15 Compatibility Definition Document," Sec. 5.4.2 Capture for Voice Recognition and '
-        'Sec. 5.11 Capture for Unprocessed, 2024.',
     ]
-    if not with_personal:
-        refs = [r for r in refs if not r.startswith('[12]')]  # [12]는 개인 리포트에서만 인용
     for ref in refs:
         p = para(doc, ref, size=7.5, space_after=1)
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.line_spacing = Pt(10)  # 맑은 고딕 기본 줄 높이가 커서 고정 줄 간격 사용
-
-    if with_personal:
-        personal_app_report(doc)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     doc.save(out)
     print(out)
 
 
-try:  # 개인 리포트 장은 로컬에만 있다(sound/personal_report.py, 저장소 제외)
-    from personal_report import personal_app_report
-except ImportError:
-    personal_app_report = None
-
-
 if __name__ == '__main__':
     build()
-    build(with_personal=False, out=OUT_COMMON)

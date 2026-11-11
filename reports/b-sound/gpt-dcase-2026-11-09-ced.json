@@ -1,0 +1,317 @@
+{
+  "primary": "ced_fusion",
+  "calibration_percentile": 95,
+  "exploratory_repeat": true,
+  "split": {
+    "source_fit": 900,
+    "source_calibration": 90,
+    "target_registration": 10,
+    "test_normal_per_condition": 50,
+    "test_anomaly_per_condition": 50
+  },
+  "environment": {
+    "python": "3.13.3",
+    "numpy": "2.4.4",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "machines": {
+    "fan": {
+      "metrics": {
+        "legacy_t2": {
+          "source": {
+            "auc": 0.6456,
+            "pauc": 0.5411,
+            "false_alarm": 0.02,
+            "detection": 0.04
+          },
+          "target": {
+            "auc": 0.5488,
+            "pauc": 0.5347,
+            "false_alarm": 0.0,
+            "detection": 0.06
+          }
+        },
+        "ced_mini": {
+          "source": {
+            "auc": 0.5676,
+            "pauc": 0.5116,
+            "false_alarm": 0.06,
+            "detection": 0.1,
+            "threshold": 0.5383097972111641,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.4996,
+            "pauc": 0.5137,
+            "false_alarm": 0.18,
+            "detection": 0.24,
+            "threshold": 0.7145505437637313,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_without_attribute_directions": {
+          "source": {
+            "auc": 0.6248,
+            "pauc": 0.5221,
+            "false_alarm": 0.08,
+            "detection": 0.18,
+            "threshold": 1.1558228097830334,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.4876,
+            "pauc": 0.5158,
+            "false_alarm": 0.2,
+            "detection": 0.24,
+            "threshold": 0.7512919117291119,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_fusion": {
+          "source": {
+            "auc": 0.6228,
+            "pauc": 0.5053,
+            "false_alarm": 0.06,
+            "detection": 0.08,
+            "threshold": 0.7816027653980826,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.4916,
+            "pauc": 0.5158,
+            "false_alarm": 0.2,
+            "detection": 0.24,
+            "threshold": 0.7262116872198001,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "raw_tonal": {
+          "source": {
+            "auc": 0.4664,
+            "pauc": 0.5263,
+            "false_alarm": 0.04,
+            "detection": 0.12,
+            "threshold": 2.198960438864866,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.524,
+            "pauc": 0.5095,
+            "false_alarm": 0.02,
+            "detection": 0.04,
+            "threshold": 0.3891453588962589,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "tonal_without_noise_directions": {
+          "source": {
+            "auc": 0.4716,
+            "pauc": 0.5305,
+            "false_alarm": 0.04,
+            "detection": 0.12,
+            "threshold": 2.1246653017087973,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5184,
+            "pauc": 0.5116,
+            "false_alarm": 0.02,
+            "detection": 0.04,
+            "threshold": 0.3979382475157707,
+            "normal": 50,
+            "anomaly": 50
+          }
+        }
+      },
+      "demo_examples": {
+        "source": [
+          {
+            "clip": "fan/test/section_00_source_test_normal_0030_n_A.wav",
+            "label": "normal",
+            "prediction": "normal",
+            "score": -2.0060576778762123,
+            "threshold": 0.7816027653980826
+          },
+          {
+            "clip": "fan/test/section_00_source_test_anomaly_0035_n_C.wav",
+            "label": "anomaly",
+            "prediction": "anomaly",
+            "score": 1.0473608626971085,
+            "threshold": 0.7816027653980826
+          }
+        ],
+        "target": [
+          {
+            "clip": "fan/test/section_00_target_test_normal_0043_n_E.wav",
+            "label": "normal",
+            "prediction": "normal",
+            "score": -1.1862133658825225,
+            "threshold": 0.7262116872198001
+          },
+          {
+            "clip": "fan/test/section_00_target_test_anomaly_0040_n_E.wav",
+            "label": "anomaly",
+            "prediction": "anomaly",
+            "score": 1.3211171619641449,
+            "threshold": 0.7262116872198001
+          }
+        ]
+      }
+    },
+    "gearbox": {
+      "metrics": {
+        "legacy_t2": {
+          "source": {
+            "auc": 0.5984,
+            "pauc": 0.5074,
+            "false_alarm": 0.02,
+            "detection": 0.04
+          },
+          "target": {
+            "auc": 0.586,
+            "pauc": 0.5368,
+            "false_alarm": 0.0,
+            "detection": 0.0
+          }
+        },
+        "ced_mini": {
+          "source": {
+            "auc": 0.6116,
+            "pauc": 0.5516,
+            "false_alarm": 0.02,
+            "detection": 0.1,
+            "threshold": 0.7781993568729567,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5688,
+            "pauc": 0.5011,
+            "false_alarm": 0.0,
+            "detection": 0.0,
+            "threshold": 0.8552117608465059,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_without_attribute_directions": {
+          "source": {
+            "auc": 0.5784,
+            "pauc": 0.5032,
+            "false_alarm": 0.08,
+            "detection": 0.06,
+            "threshold": 0.8514176744121722,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.632,
+            "pauc": 0.4947,
+            "false_alarm": 0.02,
+            "detection": 0.0,
+            "threshold": 1.4172492375628531,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_fusion": {
+          "source": {
+            "auc": 0.5972,
+            "pauc": 0.5326,
+            "false_alarm": 0.06,
+            "detection": 0.12,
+            "threshold": 0.7159838318408678,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5996,
+            "pauc": 0.4968,
+            "false_alarm": 0.0,
+            "detection": 0.0,
+            "threshold": 0.9606793141478747,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "raw_tonal": {
+          "source": {
+            "auc": 0.6312,
+            "pauc": 0.48,
+            "false_alarm": 0.08,
+            "detection": 0.04,
+            "threshold": 2.1950135109835003,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5852,
+            "pauc": 0.4905,
+            "false_alarm": 0.0,
+            "detection": 0.0,
+            "threshold": 3.373420825664259,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "tonal_without_noise_directions": {
+          "source": {
+            "auc": 0.6292,
+            "pauc": 0.48,
+            "false_alarm": 0.08,
+            "detection": 0.04,
+            "threshold": 2.1908881535386753,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5912,
+            "pauc": 0.4926,
+            "false_alarm": 0.0,
+            "detection": 0.0,
+            "threshold": 3.2104996579791907,
+            "normal": 50,
+            "anomaly": 50
+          }
+        }
+      },
+      "demo_examples": {
+        "source": [
+          {
+            "clip": "gearbox/test/section_00_source_test_normal_0035_pro_E.wav",
+            "label": "normal",
+            "prediction": "normal",
+            "score": -0.9834201866563876,
+            "threshold": 0.7159838318408678
+          },
+          {
+            "clip": "gearbox/test/section_00_source_test_anomaly_0023_pro_C.wav",
+            "label": "anomaly",
+            "prediction": "anomaly",
+            "score": 0.8986576625889675,
+            "threshold": 0.7159838318408678
+          }
+        ],
+        "target": [
+          {
+            "clip": "gearbox/test/section_00_target_test_normal_0012_pro_X.wav",
+            "label": "normal",
+            "prediction": "normal",
+            "score": -3.5232611425637304,
+            "threshold": 0.9606793141478747
+          }
+        ]
+      }
+    }
+  },
+  "runtime_s": 33.6
+}

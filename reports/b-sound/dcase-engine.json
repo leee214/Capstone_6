@@ -59,6 +59,30 @@
         "false_alarm": 0.3,
         "detection": 0.18
       }
+    },
+    "bootstrap": {
+      "rule_score": {
+        "A_clip_t2": 0.5972,
+        "B_clip_knn": 0.6316,
+        "C_frame_t2": 0.5258
+      },
+      "diff_ci95": {
+        "B_clip_knn-A_clip_t2": {
+          "diff": 0.0344,
+          "lo": -0.0322,
+          "hi": 0.1092
+        },
+        "C_frame_t2-A_clip_t2": {
+          "diff": -0.0714,
+          "lo": -0.1596,
+          "hi": 0.0172
+        },
+        "C_frame_t2-B_clip_knn": {
+          "diff": -0.1058,
+          "lo": -0.1824,
+          "hi": -0.0336
+        }
+      }
     }
   },
   "gearbox": {
@@ -121,11 +145,35 @@
         "false_alarm": 0.0,
         "detection": 0.0
       }
+    },
+    "bootstrap": {
+      "rule_score": {
+        "A_clip_t2": 0.5922,
+        "B_clip_knn": 0.5774,
+        "C_frame_t2": 0.5644
+      },
+      "diff_ci95": {
+        "B_clip_knn-A_clip_t2": {
+          "diff": -0.0148,
+          "lo": -0.0446,
+          "hi": 0.013
+        },
+        "C_frame_t2-A_clip_t2": {
+          "diff": -0.0278,
+          "lo": -0.0588,
+          "hi": 0.0038
+        },
+        "C_frame_t2-B_clip_knn": {
+          "diff": -0.013,
+          "lo": -0.048,
+          "hi": 0.0238
+        }
+      }
     }
   },
   "selection": {
     "rule": "fan: mean of source AUC and registered target AUC",
     "selected": "B_clip_knn"
   },
-  "runtime_s": 128.3
+  "runtime_s": 147.6
 }
