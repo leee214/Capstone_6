@@ -61,6 +61,5 @@ def figure(items, out: Path, cols=None):
 REPORT.mkdir(parents=True, exist_ok=True)
 figure([('home', '① 순회 점검 목록'), ('model_AC-01', '② 3D 녹음 위치'), ('guide_AC-01', '③ 위치 맞추기'),
         ('record_AC-01', '④ 10초 녹음'), ('result_AC-01', '⑤ 판정 결과')], REPORT / 'fig4_app_flow.png')
-figure([('scan', 'QR 설비 선택'), ('machine_AC-01', '설비 상세'), ('analyzing_AC-01', '휴대폰 내 분석'), ('trend_AC-01', 'T² 추세'),
-        ('repair_AC-01', '수리 결과 입력'), ('enroll_info', '등록: 종류·명판'), ('enroll_photo', '등록: 녹음 위치'), ('enroll_record', '등록: 정상 녹음'),
-        ('enroll_verify', '등록: 기준 검증'), ('sync', '오프라인 동기화')], REPORT / 'fig5_app_more.png', cols=5)
+figure([('scan', 'QR 설비 선택'), ('enroll_photo', '등록: 녹음 위치'), ('enroll_verify', '등록: 기준 검증'),
+        ('analyzing_AC-01', '휴대폰 내 분석'), ('sync', '오프라인 동기화')], REPORT / 'fig5_app_more.png')

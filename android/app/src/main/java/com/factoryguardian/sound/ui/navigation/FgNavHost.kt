@@ -48,13 +48,13 @@ object Routes {
     const val RECORD = "record/{id}"
     const val QUALITY = "quality/{id}"
     const val ANALYZING = "analyzing/{id}"
-    const val RESULT = "result/{id}"
+    const val RESULT = "result/{id}?inspection={inspection}"
     const val TREND = "trend/{id}"
     const val REPAIR = "repair/{id}"
-    const val ENROLL_INFO = "enroll/info"
+    const val ENROLL_INFO = "enroll/info?new={new}"
     const val ENROLL_PHOTO = "enroll/photo"
-    const val ENROLL_CONDITION = "enroll/condition"
-    const val ENROLL_RECORD = "enroll/record"
+    const val ENROLL_CONDITION = "enroll/condition?add={add}"
+    const val ENROLL_RECORD = "enroll/record?machine={machine}"
     const val ENROLL_VERIFY = "enroll/verify"
 
     fun machine(id: String) = "machine/$id"
@@ -63,12 +63,16 @@ object Routes {
     fun record(id: String) = "record/$id"
     fun quality(id: String) = "quality/$id"
     fun analyzing(id: String) = "analyzing/$id"
-    fun result(id: String) = "result/$id"
+    fun result(id: String, inspection: String? = null) = if (inspection == null) "result/$id" else "result/$id?inspection=$inspection"
     fun trend(id: String) = "trend/$id"
     fun repair(id: String) = "repair/$id"
+    const val ENROLL_NEW = "enroll/info?new=true"
+    fun enrollContinue(id: String) = "enroll/record?machine=$id"
+    fun enrollAddCondition(id: String) = "enroll/condition?add=$id"
 }
 
 private val idArg = listOf(navArgument("id") { type = NavType.StringType })
+private fun optArg(name: String) = listOf(navArgument(name) { type = NavType.StringType; defaultValue = "" })
 
 @Composable
 fun FgNavHost(debugRoute: String? = null, nav: NavHostController = rememberNavController()) {
@@ -95,7 +99,8 @@ fun FgNavHost(debugRoute: String? = null, nav: NavHostController = rememberNavCo
                 onScan = { nav.navigate(Routes.SCAN) },
                 onSync = { nav.navigate(Routes.SYNC) },
                 onSettings = { nav.navigate(Routes.SETTINGS) },
-                onEnroll = { nav.navigate(Routes.ENROLL_INFO) },
+                onEnroll = { nav.navigate(Routes.ENROLL_NEW) },
+                onContinueEnroll = { nav.navigate(Routes.enrollContinue(it)) },
             )
         }
         composable(Routes.SCAN) {
@@ -107,7 +112,10 @@ fun FgNavHost(debugRoute: String? = null, nav: NavHostController = rememberNavCo
                 onBack = { nav.popBackStack() },
                 onStart = { nav.navigate(Routes.model(id)) },
                 onTrend = { nav.navigate(Routes.trend(id)) },
+                onResult = { nav.navigate(Routes.result(id)) },
                 onRepair = { nav.navigate(Routes.repair(id)) },
+                onEnroll = { nav.navigate(Routes.enrollContinue(id)) },
+                onAddCondition = { nav.navigate(Routes.enrollAddCondition(id)) },
             )
         }
         composable(Routes.MODEL, idArg) { e ->
@@ -120,33 +128,47 @@ fun FgNavHost(debugRoute: String? = null, nav: NavHostController = rememberNavCo
         }
         composable(Routes.RECORD, idArg) { e ->
             val id = e.arguments?.getString("id").orEmpty()
-            RecordScreen(onCancel = { nav.popBackStack() }, onDone = { nav.navigate(Routes.analyzing(id)) { popUpTo(Routes.guide(id)) } })
+            RecordScreen(
+                onCancel = { nav.popBackStack() },
+                onDone = { nav.navigate(Routes.analyzing(id)) { popUpTo(Routes.machine(id)) } },
+                onQuality = { nav.navigate(Routes.quality(id)) { popUpTo(Routes.machine(id)) } },
+            )
         }
         composable(Routes.QUALITY, idArg) { e ->
             val id = e.arguments?.getString("id").orEmpty()
-            QualityScreen(onRetry = { nav.navigate(Routes.record(id)) { popUpTo(Routes.guide(id)) } }, onBack = { nav.popBackStack() })
+            QualityScreen(onRetry = { nav.navigate(Routes.guide(id)) { popUpTo(Routes.machine(id)) } }, onBack = { nav.popBackStack() })
         }
         composable(Routes.ANALYZING, idArg) { e ->
             val id = e.arguments?.getString("id").orEmpty()
-            AnalyzingScreen(onDone = { nav.navigate(Routes.result(id)) { popUpTo(Routes.machine(id)) } })
+            AnalyzingScreen(
+                onDone = { nav.navigate(Routes.result(id)) { popUpTo(Routes.machine(id)) } },
+                onRetry = { nav.navigate(Routes.guide(id)) { popUpTo(Routes.machine(id)) } },
+            )
         }
-        composable(Routes.RESULT, idArg) { e ->
+        composable(Routes.RESULT, idArg + optArg("inspection")) { e ->
             val id = e.arguments?.getString("id").orEmpty()
             ResultScreen(
-                onClose = { nav.popBackStack(Routes.HOME, inclusive = false) },
+                onClose = { if (!nav.popBackStack()) nav.navigate(Routes.HOME) },
                 onTrend = { nav.navigate(Routes.trend(id)) },
                 onRepair = { nav.navigate(Routes.repair(id)) },
                 onRetry = { nav.navigate(Routes.guide(id)) },
             )
         }
-        composable(Routes.TREND, idArg) { TrendScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.REPAIR, idArg) { RepairScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack(Routes.HOME, false) }) }
-        composable(Routes.SYNC) { SyncScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.TREND, idArg) { e ->
+            val id = e.arguments?.getString("id").orEmpty()
+            TrendScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(Routes.result(id, it)) })
+        }
+        composable(Routes.REPAIR, idArg) { e ->
+            val id = e.arguments?.getString("id").orEmpty()
+            RepairScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack(Routes.HOME, false) },
+                onAfterRecord = { nav.navigate(Routes.record(id)) { popUpTo(Routes.machine(id)) } })
+        }
+        composable(Routes.SYNC) { SyncScreen(onBack = { nav.popBackStack() }, onSettings = { nav.navigate(Routes.SETTINGS) }) }
         composable(Routes.SETTINGS) { SettingsScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.ENROLL_INFO) { EnrollInfoScreen(onBack = { nav.popBackStack() }, onNext = { nav.navigate(Routes.ENROLL_PHOTO) }) }
-        composable(Routes.ENROLL_PHOTO) { EnrollPhotoScreen(onBack = { nav.popBackStack() }, onNext = { nav.navigate(Routes.ENROLL_CONDITION) }) }
-        composable(Routes.ENROLL_CONDITION) { EnrollConditionScreen(onBack = { nav.popBackStack() }, onNext = { nav.navigate(Routes.ENROLL_RECORD) }) }
-        composable(Routes.ENROLL_RECORD) { EnrollRecordScreen(onBack = { nav.popBackStack() }, onNext = { nav.navigate(Routes.ENROLL_VERIFY) }) }
+        composable(Routes.ENROLL_INFO, optArg("new")) { EnrollInfoScreen(onBack = { nav.popBackStack() }, onNext = { nav.navigate(Routes.ENROLL_PHOTO) }) }
+        composable(Routes.ENROLL_PHOTO) { EnrollPhotoScreen(onBack = { nav.popBackStack() }, onNext = { nav.navigate("enroll/condition") }) }
+        composable(Routes.ENROLL_CONDITION, optArg("add")) { EnrollConditionScreen(onBack = { nav.popBackStack() }, onNext = { nav.navigate("enroll/record") }) }
+        composable(Routes.ENROLL_RECORD, optArg("machine")) { EnrollRecordScreen(onBack = { nav.popBackStack() }, onNext = { nav.navigate(Routes.ENROLL_VERIFY) }) }
         composable(Routes.ENROLL_VERIFY) { EnrollVerifyScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack(Routes.HOME, false) }) }
     }
 }

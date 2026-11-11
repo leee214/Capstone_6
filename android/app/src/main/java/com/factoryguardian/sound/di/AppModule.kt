@@ -1,16 +1,21 @@
 package com.factoryguardian.sound.di
 
-import com.factoryguardian.sound.data.FakeInspectionRepository
-import com.factoryguardian.sound.data.InspectionRepository
-import dagger.Binds
+import android.content.Context
+import androidx.room.Room
+import com.factoryguardian.sound.data.db.FgDatabase
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
-/** 데이터 구현 연결. 서버 API·로컬 DB 구현이 준비되면 이 바인딩만 바꾼다. */
+/** 데이터 구현 연결. 로컬 DB는 휴대폰 저장소(앱 전용)에 둔다. */
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class AppModule {
-    @Binds
-    abstract fun bindRepository(impl: FakeInspectionRepository): InspectionRepository
+object AppModule {
+    @Provides
+    @Singleton
+    fun database(@ApplicationContext context: Context): FgDatabase =
+        Room.databaseBuilder(context, FgDatabase::class.java, "factory-guardian.db").build()
 }
