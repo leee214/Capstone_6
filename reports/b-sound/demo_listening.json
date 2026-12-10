@@ -1,0 +1,255 @@
+{
+ "rule": "시연용 음원: 사람도 구분되는 고장(역지 밸브) vs 사람은 헷갈리는 고장(베어링), 그리고 사람 블라인드 청취 시험 세트.\n\n규칙(실행 전에 고정)\n - 원본: 공기압축기 시험 구간(상태별 녹음 번호 192~225)만. 학습·관리한계에 쓴 녹음은 쓰지 않는다.\n - 고장 고르기: 시험 구간에서 정상 평균과의 스펙트럼 차이(Welch, 200 Hz~4 kHz, dB RMS)의 중앙값이\n   가장 큰 고장 = '쉬운 음원', 가장 작은 고장 = '어려운 음원'(engine 검출률 100%인 고장 중에서).\n - 시연 재생 파일(10초): 같은 상태 시험 녹음 4개를 30 ms 겹쳐 이어 붙임(이음 소리 없음). 원래 음량 그대로.\n   쉬운 음원은 스펙트럼 차이가 중앙값에 가장 가까운 녹음부터, 어려운 음원은 차이가 가장 작은 녹음부터 고른다(그렇게 골랐다고 밝힌다).\n - 청취 시험: 조건마다 정상 5개 + 고장 5개(시연 파일에 쓰지 않은 녹음), 순서 섞음(시드 0), A 가중 음량을 정상 평균에 맞춤\n   (크기 차이만으로 맞히지 않도록). 들려줄 기준 소리(정상 1개·고장 1개)는 따로 준다.\n - 시스템 정답: 같은 녹음(음량 맞추기 전 원본)을 앱 엔진(T² + 랜덤 포레스트, 앱 assets 기준 파일)으로 판정.",
+ "per_fault": {
+  "Bearing": {
+   "median_spec_db": 4.93,
+   "detection": 1.0
+  },
+  "Flywheel": {
+   "median_spec_db": 6.95,
+   "detection": 1.0
+  },
+  "LIV": {
+   "median_spec_db": 8.89,
+   "detection": 1.0
+  },
+  "LOV": {
+   "median_spec_db": 5.59,
+   "detection": 1.0
+  },
+  "NRV": {
+   "median_spec_db": 9.28,
+   "detection": 1.0
+  },
+  "Piston": {
+   "median_spec_db": 6.49,
+   "detection": 1.0
+  },
+  "Riderbelt": {
+   "median_spec_db": 6.19,
+   "detection": 1.0
+  }
+ },
+ "easy": "NRV",
+ "hard": "Bearing",
+ "conditions": {
+  "easy": {
+   "fault": "NRV",
+   "fault_name": "역지 밸브 이상",
+   "play_readings": [
+    203,
+    208,
+    221,
+    207
+   ],
+   "play_spec_db": [
+    9.25,
+    9.31,
+    9.17,
+    9.4
+   ],
+   "system_accuracy": 1.0,
+   "items": [
+    {
+     "file": "01.wav",
+     "reading": 201,
+     "truth": "정상",
+     "spec_diff_db": 1.21,
+     "system": "정상",
+     "system_t2": 121.0,
+     "system_cause": "정상"
+    },
+    {
+     "file": "02.wav",
+     "reading": 194,
+     "truth": "고장",
+     "spec_diff_db": 8.36,
+     "system": "고장",
+     "system_t2": 2160.4,
+     "system_cause": "역지 밸브 이상"
+    },
+    {
+     "file": "03.wav",
+     "reading": 199,
+     "truth": "정상",
+     "spec_diff_db": 1.24,
+     "system": "정상",
+     "system_t2": 119.1,
+     "system_cause": "정상"
+    },
+    {
+     "file": "04.wav",
+     "reading": 195,
+     "truth": "고장",
+     "spec_diff_db": 9.44,
+     "system": "고장",
+     "system_t2": 2373.6,
+     "system_cause": "역지 밸브 이상"
+    },
+    {
+     "file": "05.wav",
+     "reading": 200,
+     "truth": "정상",
+     "spec_diff_db": 0.9,
+     "system": "정상",
+     "system_t2": 118.7,
+     "system_cause": "정상"
+    },
+    {
+     "file": "06.wav",
+     "reading": 193,
+     "truth": "고장",
+     "spec_diff_db": 7.98,
+     "system": "고장",
+     "system_t2": 2108.8,
+     "system_cause": "역지 밸브 이상"
+    },
+    {
+     "file": "07.wav",
+     "reading": 197,
+     "truth": "고장",
+     "spec_diff_db": 7.44,
+     "system": "고장",
+     "system_t2": 2250.3,
+     "system_cause": "역지 밸브 이상"
+    },
+    {
+     "file": "08.wav",
+     "reading": 197,
+     "truth": "정상",
+     "spec_diff_db": 1.08,
+     "system": "정상",
+     "system_t2": 128.4,
+     "system_cause": "정상"
+    },
+    {
+     "file": "09.wav",
+     "reading": 196,
+     "truth": "고장",
+     "spec_diff_db": 9.54,
+     "system": "고장",
+     "system_t2": 2181.5,
+     "system_cause": "역지 밸브 이상"
+    },
+    {
+     "file": "10.wav",
+     "reading": 198,
+     "truth": "정상",
+     "spec_diff_db": 1.47,
+     "system": "정상",
+     "system_t2": 99.2,
+     "system_cause": "정상"
+    }
+   ]
+  },
+  "hard": {
+   "fault": "Bearing",
+   "fault_name": "베어링 손상",
+   "play_readings": [
+    193,
+    196,
+    217,
+    224
+   ],
+   "play_spec_db": [
+    3.63,
+    3.81,
+    4.18,
+    4.28
+   ],
+   "system_accuracy": 1.0,
+   "items": [
+    {
+     "file": "01.wav",
+     "reading": 204,
+     "truth": "정상",
+     "spec_diff_db": 0.89,
+     "system": "정상",
+     "system_t2": 133.4,
+     "system_cause": "정상"
+    },
+    {
+     "file": "02.wav",
+     "reading": 199,
+     "truth": "고장",
+     "spec_diff_db": 4.32,
+     "system": "고장",
+     "system_t2": 1108.8,
+     "system_cause": "베어링 손상"
+    },
+    {
+     "file": "03.wav",
+     "reading": 205,
+     "truth": "정상",
+     "spec_diff_db": 1.82,
+     "system": "정상",
+     "system_t2": 118.0,
+     "system_cause": "정상"
+    },
+    {
+     "file": "04.wav",
+     "reading": 195,
+     "truth": "고장",
+     "spec_diff_db": 4.82,
+     "system": "고장",
+     "system_t2": 919.1,
+     "system_cause": "베어링 손상"
+    },
+    {
+     "file": "05.wav",
+     "reading": 202,
+     "truth": "정상",
+     "spec_diff_db": 0.86,
+     "system": "정상",
+     "system_t2": 121.8,
+     "system_cause": "정상"
+    },
+    {
+     "file": "06.wav",
+     "reading": 206,
+     "truth": "정상",
+     "spec_diff_db": 1.24,
+     "system": "정상",
+     "system_t2": 144.3,
+     "system_cause": "정상"
+    },
+    {
+     "file": "07.wav",
+     "reading": 198,
+     "truth": "고장",
+     "spec_diff_db": 6.85,
+     "system": "고장",
+     "system_t2": 1322.4,
+     "system_cause": "베어링 손상"
+    },
+    {
+     "file": "08.wav",
+     "reading": 197,
+     "truth": "고장",
+     "spec_diff_db": 4.73,
+     "system": "고장",
+     "system_t2": 1021.3,
+     "system_cause": "베어링 손상"
+    },
+    {
+     "file": "09.wav",
+     "reading": 194,
+     "truth": "고장",
+     "spec_diff_db": 7.81,
+     "system": "고장",
+     "system_t2": 1156.3,
+     "system_cause": "베어링 손상"
+    },
+    {
+     "file": "10.wav",
+     "reading": 203,
+     "truth": "정상",
+     "spec_diff_db": 1.7,
+     "system": "정상",
+     "system_t2": 119.1,
+     "system_cause": "정상"
+    }
+   ]
+  }
+ }
+}
