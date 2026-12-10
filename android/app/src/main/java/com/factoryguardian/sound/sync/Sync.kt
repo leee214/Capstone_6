@@ -99,6 +99,10 @@ interface FgApi {
     @GET("machines/{id}/model")
     suspend fun getModel(@Path("id") id: String): Response<ResponseBody>
 
+    /** 설비별 원인 분류기(fg-random-forest JSON, id = rf_<설비>). 원인별 수리 녹음이 쌓여 서버가 학습한 뒤에만 있다. 없으면 204/404. */
+    @GET("machines/{id}/cause-model")
+    suspend fun getCauseModel(@Path("id") id: String): Response<ResponseBody>
+
     companion object {
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -231,11 +235,19 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             }
         }
         var models = 0
+        var causeModels = 0
         for (m in db.machines().allOnce().filter { !it.enrolling && it.baselineId != null }) {
             try {
                 val r = api.getModel(m.id)
                 val body = r.body()?.string()
                 if (r.isSuccessful && body != null && r.code() != 204 && ep.baselines().saveDownloaded(m.baselineId!!, body)) models++
+                val cr = api.getCauseModel(m.id)
+                val cBody = cr.body()?.string()
+                val cId = "rf_${m.id}"
+                if (cr.isSuccessful && cBody != null && cr.code() != 204 && ep.baselines().saveDownloadedForest(cId, cBody)) {
+                    if (m.causeModelId != cId) db.machines().upsert(m.copy(causeModelId = cId))
+                    causeModels++
+                }
             } catch (_: IOException) {
                 retryable++
             }
@@ -243,6 +255,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         val msg = buildString {
             append("보냄 ${sent}건")
             if (models > 0) append(" · 기준 ${models}대 갱신")
+            if (causeModels > 0) append(" · 원인 분류기 ${causeModels}대")
             if (retryable > 0) append(" · 연결 실패 ${retryable}건(다시 시도)")
             if (rejected > 0) append(" · 거부 ${rejected}건")
         }

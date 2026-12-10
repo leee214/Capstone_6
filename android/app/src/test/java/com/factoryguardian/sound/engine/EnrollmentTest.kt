@@ -55,6 +55,20 @@ class EnrollmentTest {
         assertTrue("정밀도 행렬 오차 ${eP / big}", eP / big < 1e-3)
     }
 
+    /**
+     * 새 설비 관리한계: 정상 학습 녹음 번호 1~20(3.125초)으로 각 녹음을 빼고 표준화·Ledoit-Wolf·중심을 다시 구한 T²의 최댓값.
+     * Python(scikit-learn StandardScaler + LedoitWolf) 값 331.783627과 같아야 한다.
+     */
+    @Test
+    fun newMachineControlLimitMatchesPython() {
+        val zip = File(dataRoot, "air-compressor/raw/AirCompressorDataset.zip")
+        val first20 = clips(zip) { it.contains("/Healthy/") }
+            .sortedBy { it.first.substringAfter("Reading").substringBefore(".wav").toInt() }.take(20)
+        val (file, loo) = Enrollment.buildBaseline("t", "t", "default", "t", 50000, first20.map { Dsp.clipFeatures(it.second) })
+        println("새 설비 관리한계: %.6f / Python 331.783627, 중앙값 %.3f / Python 182.385361".format(file.conditions[0].ucl, loo.sorted().let { (it[9] + it[10]) / 2 }))
+        assertEquals(331.783627, file.conditions[0].ucl, 331.783627 * 1e-4)
+    }
+
     @Test
     fun conditionRegistrationMatchesPython() {
         val zip = File(dataRoot, "dcase2025-task2/raw/dev_fan.zip")

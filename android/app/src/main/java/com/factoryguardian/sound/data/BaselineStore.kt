@@ -54,6 +54,15 @@ class BaselineStore @Inject constructor(@ApplicationContext private val context:
         return true
     }
 
+    /** 서버가 내려보낸 설비별 원인 분류기(fg-random-forest). 파싱되고 id·정상 클래스가 맞을 때만 저장한다. */
+    fun saveDownloadedForest(modelId: String, text: String): Boolean {
+        val forest = runCatching { ForestClassifier.parse(text) }.getOrNull() ?: return false
+        if (forest.file.id != modelId || forest.file.normal_class !in forest.file.classes) return false
+        saveText("$modelId.json", text)
+        forests.remove(modelId)
+        return true
+    }
+
     private fun saveText(name: String, text: String) {
         val tmp = File(dir, "$name.tmp")
         tmp.writeText(text)

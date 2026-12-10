@@ -430,7 +430,8 @@ fun EnrollVerifyScreen(onBack: () -> Unit, onDone: () -> Unit, vm: EnrollViewMod
     MessageEffect(vm)
     val ready = rows?.isNotEmpty() == true && rows!!.all { it.message == null }
     EnrollFrame(4, if (ready) "정상 기준이 준비됐습니다" else "정상 기준 만들기",
-        "등록 녹음으로 휴대폰에서 기준을 계산했습니다. 관리한계는 각 녹음을 나머지 녹음 평균으로 평가한 T²의 최댓값입니다. 서버 기준을 받으면 그것으로 바뀝니다.",
+        if (d.addCondition) "등록 녹음으로 휴대폰에서 기준을 계산했습니다. 관리한계는 각 녹음을 나머지 녹음 평균으로 평가한 T²의 최댓값입니다. 서버 기준을 받으면 그것으로 바뀝니다."
+        else "등록 녹음으로 휴대폰에서 기준을 계산했습니다. 관리한계는 각 녹음을 빼고 나머지로 다시 만든 기준으로 그 녹음을 평가한 T²의 최댓값입니다. 서버 기준을 받으면 그것으로 바뀝니다.",
         onBack, if (ready) "등록 완료" else "녹음을 더 해 주세요", { vm.finish(onDone) }, enabled = ready, addMode = d.addCondition) {
         if (rows == null) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }

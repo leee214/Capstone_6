@@ -6,7 +6,9 @@ import kotlin.math.sqrt
  * 등록 녹음으로 정상 기준을 만든다(휴대폰 내 계산). 규칙은 엔진 실험에서 정한 것과 같다(dcase_engine_select.py).
  * - 기존 기준에 새 운전 조건 추가: 기준의 표준화·정밀도 행렬을 그대로 쓰고, 중심 = 새 조건 등록 녹음 평균,
  *   관리한계 = 각 등록 녹음을 나머지 등록 녹음 평균으로 평가한 T²의 최댓값.
- * - 기준이 없는 새 설비(임시 기준): 등록 녹음으로 표준화·Ledoit-Wolf 공분산을 추정하고 관리한계는 같은 최댓값 규칙.
+ * - 기준이 없는 새 설비(임시 기준): 등록 녹음으로 표준화·Ledoit-Wolf 공분산을 추정한다. 관리한계 = 각 등록 녹음을
+ *   뺀 나머지로 표준화·공분산·중심을 모두 다시 구해 그 녹음을 평가한 T²의 최댓값. 등록 녹음 수(20)가 특징 수(129)보다
+ *   훨씬 적어, 평가할 녹음을 공분산에 넣은 채 평가하면 T²가 작게 나와 관리한계가 지나치게 좁아진다.
  *   서버가 같은 녹음으로 만든 기준을 내려보내면 그것으로 바꾼다.
  */
 object Enrollment {
@@ -27,17 +29,12 @@ object Enrollment {
 
     /** 기준이 없는 새 설비의 임시 기준 파일을 만든다. */
     fun buildBaseline(id: String, title: String, conditionId: String, conditionName: String, windowLen: Int, features: List<DoubleArray>): Pair<BaselineFile, List<Double>> {
-        require(features.size >= 2) { "등록 녹음이 2개 이상 필요하다" }
-        val d = Dsp.FEATURE_DIM
+        require(features.size >= 3) { "등록 녹음이 3개 이상 필요하다" }
         val n = features.size
-        val mean = DoubleArray(d) { i -> features.sumOf { it[i] } / n }
-        val scale = DoubleArray(d) { i ->
-            val s = sqrt(features.sumOf { (it[i] - mean[i]) * (it[i] - mean[i]) } / n)
-            if (s == 0.0) 1.0 else s // scikit-learn StandardScaler와 같이 0이면 1
-        }
-        val z = features.map { f -> DoubleArray(d) { (f[it] - mean[it]) / scale[it] } }
+        val (mean, scale) = standardizer(features)
+        val z = features.map { standardize(it, mean, scale) }
         val (location, precision) = ledoitWolf(z)
-        val loo = looT2(z, precision)
+        val loo = looRefitT2(features)
         val file = BaselineFile(
             format = "fg-baseline", engine_version = T2Engine.ENGINE_VERSION, id = id, title = title,
             source = "휴대폰 등록 녹음 ${n}개(임시 기준)", sample_rate = Dsp.FS, n_fft = Dsp.N_FFT, hop = Dsp.HOP, n_mels = Dsp.N_MELS,
@@ -77,7 +74,30 @@ object Enrollment {
         return s
     }
 
-    /** 각 녹음을 나머지 녹음 평균으로 평가한 T². */
+    /** scikit-learn StandardScaler와 같은 평균·표준편차(모표준편차, 0이면 1). */
+    fun standardizer(features: List<DoubleArray>): Pair<DoubleArray, DoubleArray> {
+        val d = features[0].size
+        val n = features.size
+        val mean = DoubleArray(d) { i -> features.sumOf { it[i] } / n }
+        val scale = DoubleArray(d) { i ->
+            val s = sqrt(features.sumOf { (it[i] - mean[i]) * (it[i] - mean[i]) } / n)
+            if (s == 0.0) 1.0 else s
+        }
+        return mean to scale
+    }
+
+    private fun standardize(f: DoubleArray, mean: DoubleArray, scale: DoubleArray) = DoubleArray(f.size) { (f[it] - mean[it]) / scale[it] }
+
+    /** 각 녹음을 빼고 나머지로 표준화·Ledoit-Wolf 공분산·중심을 다시 구해 그 녹음을 평가한 T²(새 설비 관리한계용). */
+    fun looRefitT2(features: List<DoubleArray>): List<Double> = features.indices.map { i ->
+        val others = features.filterIndexed { j, _ -> j != i }
+        val (mean, scale) = standardizer(others)
+        val (loc, p) = ledoitWolf(others.map { standardize(it, mean, scale) })
+        val zi = standardize(features[i], mean, scale)
+        quad(DoubleArray(zi.size) { zi[it] - loc[it] }, p)
+    }
+
+    /** 각 녹음을 나머지 녹음 평균으로 평가한 T²(정밀도 행렬은 고정). 기존 기준에 조건을 추가할 때 쓴다. */
     fun looT2(z: List<DoubleArray>, p: Array<DoubleArray>): List<Double> = z.indices.map { i ->
         val others = z.filterIndexed { j, _ -> j != i }
         val c = mean(others)

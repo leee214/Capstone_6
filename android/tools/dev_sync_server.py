@@ -10,6 +10,7 @@
   POST /api/repairs                     수리 결과(JSON, Idempotency-Key 헤더)
   POST /api/machines/{id}/enrollment    등록 녹음(multipart, 필드 meta·audio, Idempotency-Key 헤더)
   GET  /api/machines/{id}/model         정상 기준(fg-baseline JSON). <out>/models/{id}.json이 있으면 주고 없으면 204
+  GET  /api/machines/{id}/cause-model   원인 분류기(fg-random-forest JSON). <out>/models/{id}_cause.json이 있으면 주고 없으면 204
 --fail-first N: 처음 N개 요청에 503을 돌려 앱의 재시도를 시험한다.
 """
 import argparse
@@ -106,12 +107,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self._maybe_fail():
             return
-        m = re.fullmatch(r'/api/machines/([^/]+)/model', self.path)
+        m = re.fullmatch(r'/api/machines/([^/]+)/(model|cause-model)', self.path)
         if not m:
             return self._reply(404)
-        f = Path(ARGS.out) / 'models' / f'{m.group(1)}.json'
+        kind = m.group(2)
+        f = Path(ARGS.out) / 'models' / (f'{m.group(1)}.json' if kind == 'model' else f'{m.group(1)}_cause.json')
         if f.exists():
-            print('기준 파일 전송', m.group(1))
+            print('기준 파일 전송' if kind == 'model' else '원인 분류기 전송', m.group(1), flush=True)
             return self._reply(200, f.read_bytes())
         self._reply(204)
 
