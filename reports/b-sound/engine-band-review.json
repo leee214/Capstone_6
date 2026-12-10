@@ -1,0 +1,265 @@
+{
+ "rule": "공기압축기 엔진 특징 후보의 녹음 조건 강건성 검토(학습·검증 녹음만 사용). 결과: reports/b-sound/engine-band-review.json\n\n규칙(실행 전에 고정, 2026-11-09)\n - 데이터: 공기압축기 구간 분할의 학습(앞 70%)과 검증(다음 15%)만. 시험 구간(마지막 15%)은 읽지 않는다.\n - 후보(단순한 순서):\n   A 현재: 64개 멜 대역 로그 멜(바닥 1e-10)의 시간 평균·표준편차 + 로그 RMS (129차원)\n   B 대역 제한: 학습 정상 녹음의 대역별 평균 로그 멜이 −20 이상인 대역만 사용 (+ 로그 RMS)\n   C B + 로그 바닥: log(멜 파워 + 바닥). 바닥 = −80 dBFS 백색 잡음의 대역별 평균 멜 파워\n   D C + 음량 정규화: 녹음마다 로그 멜에서 (사용 대역·전 프레임) 평균을 빼고 로그 RMS를 뺌(모양만)\n - 정상 기준: 학습 정상으로 표준화·Ledoit-Wolf, UCL = 깨끗한 검증 정상 T²의 99번째 백분위수(앱과 같음).\n   원인 분류: 학습 구간 8개 상태로 랜덤 포레스트(300그루, random_state 0)를 학습해 검증 구간으로 평가.\n - 녹음 조건 변화(검증 녹음에 적용): 백색 잡음 −80·−70·−60 dBFS 더하기(시드 0), 음량 −6·+6 dB, 200 Hz 고역 통과(2차).\n - 지표: 검증 정상 오경보율, 검증 불량 검출률, 깨끗한 검증 AUC(정상 vs 불량 T²), 원인 정확도.\n   깨끗한 검증 정상 오경보는 UCL을 같은 녹음으로 정했으므로 약 1%가 된다(참고용).\n - 채택 조건: (R1) 깨끗한 검증 AUC ≥ 0.99, 원인 정확도 ≥ 0.98.\n              (R2) 잡음 −70 dBFS, 음량 ±6 dB, 200 Hz 고역 통과 각각에서 정상 오경보 ≤ 10%, 불량 검출 ≥ 90%.\n   A→D 순서로 R1·R2를 모두 만족하는 첫 후보를 고른다. 없으면 R1을 만족하는 후보 중 R2 조건을 가장 많이\n   만족하는 후보(같으면 단순한 것)를 고르고, 재녹음 시험에서 성능 유지를 기대할 수 없다고 기록한다.",
+ "kept_bands": 50,
+ "kept_upper_hz": 4164.0,
+ "floor_dbfs": -80.0,
+ "candidates": {
+  "A": {
+   "dim": 129,
+   "ucl": 174.21,
+   "R1": true,
+   "R2": {
+    "noise-70": false,
+    "gain-6": false,
+    "gain+6": false,
+    "highpass200": false
+   },
+   "R2_passed": 0,
+   "conditions": {
+    "clean": {
+     "false_alarm": 0.0294,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9963,
+     "median_normal_t2": 123.3
+    },
+    "noise-80": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 0.6611,
+     "cause_acc": 0.9926,
+     "median_normal_t2": 361475.7
+    },
+    "noise-70": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 0.5551,
+     "cause_acc": 0.989,
+     "median_normal_t2": 2483526.1
+    },
+    "noise-60": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 0.5538,
+     "cause_acc": 0.8824,
+     "median_normal_t2": 7239261.6
+    },
+    "gain-6": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.7831,
+     "median_normal_t2": 256.8
+    },
+    "gain+6": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.5294,
+     "median_normal_t2": 1033.7
+    },
+    "highpass200": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9963,
+     "median_normal_t2": 559.1
+    }
+   }
+  },
+  "B": {
+   "dim": 101,
+   "ucl": 138.37,
+   "R1": true,
+   "R2": {
+    "noise-70": false,
+    "gain-6": false,
+    "gain+6": false,
+    "highpass200": false
+   },
+   "R2_passed": 0,
+   "conditions": {
+    "clean": {
+     "false_alarm": 0.0294,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9926,
+     "median_normal_t2": 105.5
+    },
+    "noise-80": {
+     "false_alarm": 0.0588,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9926,
+     "median_normal_t2": 105.0
+    },
+    "noise-70": {
+     "false_alarm": 0.7353,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9926,
+     "median_normal_t2": 156.2
+    },
+    "noise-60": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.8824,
+     "median_normal_t2": 629.2
+    },
+    "gain-6": {
+     "false_alarm": 0.7941,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.7978,
+     "median_normal_t2": 174.1
+    },
+    "gain+6": {
+     "false_alarm": 0.7059,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.5294,
+     "median_normal_t2": 148.1
+    },
+    "highpass200": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9926,
+     "median_normal_t2": 504.7
+    }
+   }
+  },
+  "C": {
+   "dim": 101,
+   "ucl": 138.38,
+   "R1": true,
+   "R2": {
+    "noise-70": false,
+    "gain-6": false,
+    "gain+6": false,
+    "highpass200": false
+   },
+   "R2_passed": 0,
+   "conditions": {
+    "clean": {
+     "false_alarm": 0.0294,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9963,
+     "median_normal_t2": 105.0
+    },
+    "noise-80": {
+     "false_alarm": 0.0588,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9926,
+     "median_normal_t2": 104.6
+    },
+    "noise-70": {
+     "false_alarm": 0.7353,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9963,
+     "median_normal_t2": 153.2
+    },
+    "noise-60": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.875,
+     "median_normal_t2": 631.6
+    },
+    "gain-6": {
+     "false_alarm": 0.8235,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.7831,
+     "median_normal_t2": 174.7
+    },
+    "gain+6": {
+     "false_alarm": 0.7059,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.5294,
+     "median_normal_t2": 148.2
+    },
+    "highpass200": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9963,
+     "median_normal_t2": 509.5
+    }
+   }
+  },
+  "D": {
+   "dim": 100,
+   "ucl": 159.46,
+   "R1": false,
+   "R2": {
+    "noise-70": false,
+    "gain-6": false,
+    "gain+6": true,
+    "highpass200": false
+   },
+   "R2_passed": 1,
+   "conditions": {
+    "clean": {
+     "false_alarm": 0.0294,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9779,
+     "median_normal_t2": 120.3
+    },
+    "noise-80": {
+     "false_alarm": 0.0,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9779,
+     "median_normal_t2": 122.2
+    },
+    "noise-70": {
+     "false_alarm": 0.8529,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9706,
+     "median_normal_t2": 195.5
+    },
+    "noise-60": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.864,
+     "median_normal_t2": 1078.1
+    },
+    "gain-6": {
+     "false_alarm": 0.2353,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9743,
+     "median_normal_t2": 133.9
+    },
+    "gain+6": {
+     "false_alarm": 0.0882,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.9779,
+     "median_normal_t2": 124.0
+    },
+    "highpass200": {
+     "false_alarm": 1.0,
+     "detection": 1.0,
+     "auc": 1.0,
+     "cause_acc": 0.8051,
+     "median_normal_t2": 550.8
+    }
+   }
+  }
+ },
+ "selection": {
+  "selected": "A",
+  "note": "R1·R2를 모두 만족하는 후보 없음: 재녹음 시험에서 성능 유지를 기대할 수 없음"
+ },
+ "runtime_s": 14.4
+}

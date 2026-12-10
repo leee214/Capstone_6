@@ -18,20 +18,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.factoryguardian.sound.data.MachineStatus
 
 // 기본 색: 산업 현장용 남색 + 청록 포인트. 상태 색은 녹·황·적 신호 체계를 따른다.
-val Navy950 = Color(0xFF0A1A30)
-val Navy900 = Color(0xFF0F2A4A)
-val Navy700 = Color(0xFF1D4E89)
-val Navy100 = Color(0xFFDCE7F7)
-val Teal500 = Color(0xFF14B8A6)
-val Teal100 = Color(0xFFCCFBF1)
-val Teal900 = Color(0xFF134E4A)
-val Gray50 = Color(0xFFF5F7FA)
-val Gray100 = Color(0xFFEEF1F5)
-val Gray200 = Color(0xFFE2E7EE)
-val Gray300 = Color(0xFFCBD3DE)
-val Gray500 = Color(0xFF6B778A)
-val Gray700 = Color(0xFF3D4757)
-val Gray900 = Color(0xFF151B26)
+val Navy950 = Color(0xFF191F28)   // 어두운 바탕(녹음 화면 등) — 남색 대신 짙은 회색
+val Navy900 = Color(0xFF1B64DA)
+val Navy700 = Color(0xFF3182F6)   // 주 버튼 파랑(결과 화면과 같음)
+val Navy100 = Color(0xFFE8F3FF)
+val Teal500 = Color(0xFF3182F6)   // 강조색도 파랑으로 통일(청록 형광 제거)
+val Teal100 = Color(0xFFE8F3FF)
+val Teal900 = Color(0xFF1B64DA)
+val Gray50 = Color(0xFFF2F4F6)
+val Gray100 = Color(0xFFF2F4F6)
+val Gray200 = Color(0xFFE5E8EB)
+val Gray300 = Color(0xFFD1D6DB)
+val Gray500 = Color(0xFF8B95A1)
+val Gray700 = Color(0xFF4E5968)
+val Gray900 = Color(0xFF191F28)
 
 @Immutable
 data class StatusColors(val fg: Color, val bg: Color)
@@ -56,9 +56,9 @@ data class FgExtraColors(
 }
 
 private val LightExtra = FgExtraColors(
-    normal = StatusColors(Color(0xFF15803D), Color(0xFFDCFCE7)),
-    caution = StatusColors(Color(0xFFB45309), Color(0xFFFEF3C7)),
-    anomaly = StatusColors(Color(0xFFDC2626), Color(0xFFFEE2E2)),
+    normal = StatusColors(Color(0xFF00A86B), Color(0xFFE6F7F0)),
+    caution = StatusColors(Color(0xFFFF9500), Color(0xFFFFF4E5)),
+    anomaly = StatusColors(Color(0xFFF04452), Color(0xFFFDEDEF)),
     enrolling = StatusColors(Navy700, Navy100),
     unchecked = StatusColors(Gray500, Gray100),
     chartGrid = Gray200,
@@ -87,7 +87,7 @@ private val LightScheme = lightColorScheme(
     surfaceVariant = Gray100, onSurfaceVariant = Gray500,
     surfaceContainer = Color.White, surfaceContainerHigh = Gray100, surfaceContainerLow = Gray50,
     outline = Gray300, outlineVariant = Gray200,
-    error = Color(0xFFDC2626),
+    error = Color(0xFFF04452),
 )
 
 private val DarkScheme = darkColorScheme(

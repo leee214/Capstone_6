@@ -210,9 +210,15 @@ fun HomeScreen(
     onSync: () -> Unit,
     onSettings: () -> Unit,
     onEnroll: () -> Unit,
+    onContinueEnroll: (String) -> Unit,
     vm: HomeViewModel = hiltViewModel(),
 ) {
     val machines by vm.machines.collectAsStateWithLifecycle()
+    val user by vm.user.collectAsStateWithLifecycle()
+    if (android.os.Build.VERSION.SDK_INT >= 33) {
+        val (granted, ask) = rememberPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+        androidx.compose.runtime.LaunchedEffect(Unit) { if (!granted) ask() } // 이상 판정 알림용
+    }
     val pending by vm.pending.collectAsStateWithLifecycle()
     Scaffold(
         bottomBar = { FgBottomBar(0, {}, onSync, onSettings, pending.size) },
@@ -225,7 +231,11 @@ fun HomeScreen(
             contentPadding = PaddingValues(bottom = inner.calculateBottomPadding() + 24.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
-            item { HomeHeader(vm.user.company, vm.user.site, vm.user.role) }
+            item {
+                val active = machines.filter { it.status != MachineStatus.ENROLLING }
+                val today = active.count { it.lastInspected.startsWith("오늘") }
+                HomeHeader(user.company, user.site, user.name, today, active.size, machines.count { it.status == MachineStatus.ANOMALY })
+            }
             item { SummaryRow(machines, Modifier.padding(horizontal = 20.dp).offset(y = (-28).dp)) }
             if (pending.isNotEmpty()) item { OfflineBanner(pending.size, onSync, Modifier.padding(horizontal = 20.dp).offset(y = (-14).dp)) }
             item {
@@ -235,13 +245,13 @@ fun HomeScreen(
                 MachineRow(m, order = machines.filter { it.status != MachineStatus.ENROLLING }.indexOf(m) + 1, onClick = { onMachine(m.id) })
             }
             item { SectionTitle("등록 진행 중", Modifier.padding(horizontal = 20.dp).padding(top = 12.dp), action = "새 설비 등록", onAction = onEnroll) }
-            items(machines.filter { it.status == MachineStatus.ENROLLING }, key = { it.id + "e" }) { m -> EnrollRow(m, onEnroll) }
+            items(machines.filter { it.status == MachineStatus.ENROLLING }, key = { it.id + "e" }) { m -> EnrollRow(m) { onContinueEnroll(m.id) } }
         }
     }
 }
 
 @Composable
-private fun HomeHeader(company: String, site: String, role: String) {
+private fun HomeHeader(company: String, site: String, name: String, todayDone: Int, total: Int, anomalies: Int) {
     Box(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
@@ -252,10 +262,10 @@ private fun HomeHeader(company: String, site: String, role: String) {
                 Column(Modifier.weight(1f)) {
                     Text("$company · $site", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(2.dp))
-                    Text("안녕하세요, $role", color = Color.White, style = MaterialTheme.typography.titleLarge)
+                    Text("안녕하세요, $name", color = Color.White, style = MaterialTheme.typography.titleLarge)
                 }
                 IconButton(onClick = {}) {
-                    BadgedBox(badge = { Badge(containerColor = Color(0xFFF87171)) { Text("2") } }) {
+                    BadgedBox(badge = { if (anomalies > 0) Badge(containerColor = Color(0xFFF87171)) { Text("$anomalies") } }) {
                         Icon(Icons.Rounded.Notifications, "알림", tint = Color.White)
                     }
                 }
@@ -267,7 +277,7 @@ private fun HomeHeader(company: String, site: String, role: String) {
             ) {
                 Icon(Icons.Rounded.Route, null, tint = Teal500, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("10월 28일 화요일 · 정기 순회 4대 중 2대 완료", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                Text(java.text.SimpleDateFormat("M월 d일 EEEE", java.util.Locale.KOREA).format(java.util.Date()) + " · 오늘 점검 ${total}대 중 ${todayDone}대 완료", color = Color.White, style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -278,7 +288,7 @@ private fun SummaryRow(machines: List<Machine>, modifier: Modifier = Modifier) {
     val c = FgTheme.colors
     FgCard(modifier.fillMaxWidth(), padding = PaddingValues(vertical = 14.dp, horizontal = 8.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            listOf(MachineStatus.ANOMALY, MachineStatus.CAUTION, MachineStatus.NORMAL, MachineStatus.ENROLLING).forEach { s ->
+            listOf(MachineStatus.ANOMALY, MachineStatus.CAUTION, MachineStatus.NORMAL, MachineStatus.UNCHECKED).forEach { s ->
                 val n = machines.count { it.status == s }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                     Text("$n", style = MaterialTheme.typography.headlineSmall, color = if (n > 0) c.of(s).fg else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -350,7 +360,7 @@ private fun EnrollRow(m: Machine, onClick: () -> Unit) {
                 Text(m.name, style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(6.dp))
                 androidx.compose.material3.LinearProgressIndicator(
-                    progress = { done.toFloat() / total },
+                    progress = { if (total == 0) 0f else done.toFloat() / total },
                     modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,

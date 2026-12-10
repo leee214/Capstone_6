@@ -1,0 +1,136 @@
+{
+  "background": {
+    "fit": "fan n_A/n_B",
+    "val": "fan n_A/n_B separate files",
+    "test": "fan n_C",
+    "counts": {
+      "fit": 54,
+      "val": 13,
+      "test": 33
+    }
+  },
+  "split": {
+    "fit": 1256,
+    "val_normal": 34,
+    "test": 272
+  },
+  "thresholds": {
+    "clean_t2": 163.7233912070192,
+    "noise_trained_t2": 186.12014712155303,
+    "noise_trained_rf": 0.4865
+  },
+  "python": "3.13.3",
+  "metrics": {
+    "20": {
+      "clean_t2": {
+        "auc": 0.304,
+        "pauc": 0.4844,
+        "false_alarm": 1.0,
+        "detection": 1.0
+      },
+      "noise_trained_t2": {
+        "auc": 1.0,
+        "pauc": 1.0,
+        "false_alarm": 0.7353,
+        "detection": 1.0
+      },
+      "noise_trained_rf": {
+        "auc": 1.0,
+        "pauc": 1.0,
+        "false_alarm": 0.0588,
+        "detection": 1.0
+      }
+    },
+    "10": {
+      "clean_t2": {
+        "auc": 0.3031,
+        "pauc": 0.4788,
+        "false_alarm": 1.0,
+        "detection": 1.0
+      },
+      "noise_trained_t2": {
+        "auc": 1.0,
+        "pauc": 1.0,
+        "false_alarm": 1.0,
+        "detection": 1.0
+      },
+      "noise_trained_rf": {
+        "auc": 1.0,
+        "pauc": 1.0,
+        "false_alarm": 0.0588,
+        "detection": 1.0
+      }
+    },
+    "0": {
+      "clean_t2": {
+        "auc": 0.3428,
+        "pauc": 0.4773,
+        "false_alarm": 1.0,
+        "detection": 1.0
+      },
+      "noise_trained_t2": {
+        "auc": 0.9764,
+        "pauc": 0.9645,
+        "false_alarm": 1.0,
+        "detection": 1.0
+      },
+      "noise_trained_rf": {
+        "auc": 1.0,
+        "pauc": 1.0,
+        "false_alarm": 0.2059,
+        "detection": 1.0
+      }
+    }
+  },
+  "demo_examples": {
+    "20": [
+      {
+        "state": "Healthy",
+        "index": 199,
+        "prediction": "normal",
+        "score": 0.0,
+        "threshold": 0.4865
+      },
+      {
+        "state": "Bearing",
+        "index": 194,
+        "prediction": "anomaly",
+        "score": 1.0,
+        "threshold": 0.4865
+      }
+    ],
+    "10": [
+      {
+        "state": "Healthy",
+        "index": 202,
+        "prediction": "normal",
+        "score": 0.00666666666666671,
+        "threshold": 0.4865
+      },
+      {
+        "state": "Bearing",
+        "index": 203,
+        "prediction": "anomaly",
+        "score": 1.0,
+        "threshold": 0.4865
+      }
+    ],
+    "0": [
+      {
+        "state": "Healthy",
+        "index": 192,
+        "prediction": "normal",
+        "score": 0.08666666666666667,
+        "threshold": 0.4865
+      },
+      {
+        "state": "Riderbelt",
+        "index": 195,
+        "prediction": "anomaly",
+        "score": 1.0,
+        "threshold": 0.4865
+      }
+    ]
+  },
+  "runtime_s": 18.0
+}

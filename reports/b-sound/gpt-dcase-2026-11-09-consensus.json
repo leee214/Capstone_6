@@ -1,0 +1,547 @@
+{
+  "primary": "ced_mini_zmin",
+  "exploratory_repeat": true,
+  "machines": {
+    "fan": {
+      "within_condition": {
+        "legacy_t2": {
+          "source": {
+            "auc": 0.6456,
+            "pauc": 0.5411,
+            "false_alarm": 0.02,
+            "detection": 0.04
+          },
+          "target": {
+            "auc": 0.5488,
+            "pauc": 0.5347,
+            "false_alarm": 0.0,
+            "detection": 0.06
+          }
+        },
+        "ced_mini_cosine_knn": {
+          "source": {
+            "auc": 0.5344,
+            "pauc": 0.5116,
+            "false_alarm": 0.06,
+            "detection": 0.1,
+            "threshold": 1.6138465863442788,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.472,
+            "pauc": 0.5053,
+            "false_alarm": 0.16,
+            "detection": 0.16,
+            "threshold": 1.5110601966799129,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_mini_local_density": {
+          "source": {
+            "auc": 0.5812,
+            "pauc": 0.5137,
+            "false_alarm": 0.06,
+            "detection": 0.12,
+            "threshold": 1.5992677825750794,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.4776,
+            "pauc": 0.48,
+            "false_alarm": 0.28,
+            "detection": 0.3,
+            "threshold": 1.3335106670981796,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_mini_mahalanobis": {
+          "source": {
+            "auc": 0.5124,
+            "pauc": 0.5074,
+            "false_alarm": 0.06,
+            "detection": 0.1,
+            "threshold": 1.6363803948788318,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5196,
+            "pauc": 0.4737,
+            "false_alarm": 0.22,
+            "detection": 0.12,
+            "threshold": 1.0756196243304286,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_mini_pca_residual": {
+          "source": {
+            "auc": 0.4952,
+            "pauc": 0.5053,
+            "false_alarm": 0.06,
+            "detection": 0.08,
+            "threshold": 1.6092041268145507,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5668,
+            "pauc": 0.5516,
+            "false_alarm": 0.02,
+            "detection": 0.12,
+            "threshold": 1.0516479809431936,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_mini_zmin": {
+          "source": {
+            "auc": 0.5472,
+            "pauc": 0.5011,
+            "false_alarm": 0.08,
+            "detection": 0.08,
+            "threshold": 0.6277260363043415,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.518,
+            "pauc": 0.4737,
+            "false_alarm": 0.1,
+            "detection": 0.04,
+            "threshold": 0.5456382533808367,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "panns_mobilenetv1_cosine_knn": {
+          "source": {
+            "auc": 0.5784,
+            "pauc": 0.5074,
+            "false_alarm": 0.04,
+            "detection": 0.06,
+            "threshold": 2.091735236665223,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5268,
+            "pauc": 0.5747,
+            "false_alarm": 0.0,
+            "detection": 0.04,
+            "threshold": 1.5245680758532085,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "panns_mobilenetv1_local_density": {
+          "source": {
+            "auc": 0.5756,
+            "pauc": 0.5095,
+            "false_alarm": 0.06,
+            "detection": 0.08,
+            "threshold": 1.6462476988224117,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.4836,
+            "pauc": 0.4926,
+            "false_alarm": 0.0,
+            "detection": 0.0,
+            "threshold": 1.7024607411916983,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "panns_mobilenetv1_mahalanobis": {
+          "source": {
+            "auc": 0.6008,
+            "pauc": 0.5158,
+            "false_alarm": 0.02,
+            "detection": 0.08,
+            "threshold": 2.186812289427462,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.474,
+            "pauc": 0.4758,
+            "false_alarm": 0.3,
+            "detection": 0.12,
+            "threshold": 1.4309303248704173,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "panns_mobilenetv1_pca_residual": {
+          "source": {
+            "auc": 0.582,
+            "pauc": 0.5053,
+            "false_alarm": 0.04,
+            "detection": 0.08,
+            "threshold": 2.0100724822846274,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.4816,
+            "pauc": 0.4758,
+            "false_alarm": 0.3,
+            "detection": 0.12,
+            "threshold": 1.2063893892827937,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "panns_mobilenetv1_zmin": {
+          "source": {
+            "auc": 0.5956,
+            "pauc": 0.5179,
+            "false_alarm": 0.08,
+            "detection": 0.14,
+            "threshold": 0.6098082807298366,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5288,
+            "pauc": 0.5305,
+            "false_alarm": 0.0,
+            "detection": 0.0,
+            "threshold": 0.5408438592649946,
+            "normal": 50,
+            "anomaly": 50
+          }
+        }
+      },
+      "dcase": {
+        "ced_mini_cosine_knn": {
+          "pauc": 0.5011,
+          "auc_source": 0.5588,
+          "auc_target": 0.4486
+        },
+        "ced_mini_local_density": {
+          "pauc": 0.4916,
+          "auc_source": 0.6296,
+          "auc_target": 0.4156
+        },
+        "ced_mini_mahalanobis": {
+          "pauc": 0.4826,
+          "auc_source": 0.6188,
+          "auc_target": 0.415
+        },
+        "ced_mini_pca_residual": {
+          "pauc": 0.5226,
+          "auc_source": 0.638,
+          "auc_target": 0.4148
+        },
+        "ced_mini_zmin": {
+          "pauc": 0.4911,
+          "auc_source": 0.6056,
+          "auc_target": 0.4624
+        },
+        "panns_mobilenetv1_cosine_knn": {
+          "pauc": 0.5321,
+          "auc_source": 0.6724,
+          "auc_target": 0.43
+        },
+        "panns_mobilenetv1_local_density": {
+          "pauc": 0.5011,
+          "auc_source": 0.549,
+          "auc_target": 0.535
+        },
+        "panns_mobilenetv1_mahalanobis": {
+          "pauc": 0.4895,
+          "auc_source": 0.712,
+          "auc_target": 0.359
+        },
+        "panns_mobilenetv1_pca_residual": {
+          "pauc": 0.4868,
+          "auc_source": 0.6974,
+          "auc_target": 0.351
+        },
+        "panns_mobilenetv1_zmin": {
+          "pauc": 0.5237,
+          "auc_source": 0.6336,
+          "auc_target": 0.4918
+        }
+      }
+    },
+    "gearbox": {
+      "within_condition": {
+        "legacy_t2": {
+          "source": {
+            "auc": 0.5984,
+            "pauc": 0.5074,
+            "false_alarm": 0.02,
+            "detection": 0.04
+          },
+          "target": {
+            "auc": 0.586,
+            "pauc": 0.5368,
+            "false_alarm": 0.0,
+            "detection": 0.0
+          }
+        },
+        "ced_mini_cosine_knn": {
+          "source": {
+            "auc": 0.5972,
+            "pauc": 0.5516,
+            "false_alarm": 0.02,
+            "detection": 0.06,
+            "threshold": 1.7589899293313798,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.6016,
+            "pauc": 0.5263,
+            "false_alarm": 0.0,
+            "detection": 0.02,
+            "threshold": 1.470960815128567,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_mini_local_density": {
+          "source": {
+            "auc": 0.5896,
+            "pauc": 0.5811,
+            "false_alarm": 0.04,
+            "detection": 0.2,
+            "threshold": 1.1188399207994906,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.6868,
+            "pauc": 0.5474,
+            "false_alarm": 0.0,
+            "detection": 0.06,
+            "threshold": 1.7615813291506914,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_mini_mahalanobis": {
+          "source": {
+            "auc": 0.6116,
+            "pauc": 0.5747,
+            "false_alarm": 0.02,
+            "detection": 0.12,
+            "threshold": 1.7765551758771996,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5276,
+            "pauc": 0.5242,
+            "false_alarm": 0.0,
+            "detection": 0.04,
+            "threshold": 1.369739762227326,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_mini_pca_residual": {
+          "source": {
+            "auc": 0.6004,
+            "pauc": 0.56,
+            "false_alarm": 0.0,
+            "detection": 0.12,
+            "threshold": 1.9087274479470389,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5564,
+            "pauc": 0.5537,
+            "false_alarm": 0.0,
+            "detection": 0.04,
+            "threshold": 1.365412486714889,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "ced_mini_zmin": {
+          "source": {
+            "auc": 0.5744,
+            "pauc": 0.5158,
+            "false_alarm": 0.1,
+            "detection": 0.12,
+            "threshold": 0.117504320611719,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.63,
+            "pauc": 0.5642,
+            "false_alarm": 0.04,
+            "detection": 0.24,
+            "threshold": -0.43604693650581494,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "panns_mobilenetv1_cosine_knn": {
+          "source": {
+            "auc": 0.5948,
+            "pauc": 0.5389,
+            "false_alarm": 0.1,
+            "detection": 0.14,
+            "threshold": 1.9590424012352212,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5484,
+            "pauc": 0.5137,
+            "false_alarm": 0.0,
+            "detection": 0.04,
+            "threshold": 1.6561479450961554,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "panns_mobilenetv1_local_density": {
+          "source": {
+            "auc": 0.5756,
+            "pauc": 0.5032,
+            "false_alarm": 0.04,
+            "detection": 0.06,
+            "threshold": 1.5358973902276858,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.6476,
+            "pauc": 0.5347,
+            "false_alarm": 0.0,
+            "detection": 0.0,
+            "threshold": 1.71362387776468,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "panns_mobilenetv1_mahalanobis": {
+          "source": {
+            "auc": 0.5996,
+            "pauc": 0.5263,
+            "false_alarm": 0.06,
+            "detection": 0.14,
+            "threshold": 2.0337739539058095,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5376,
+            "pauc": 0.5284,
+            "false_alarm": 0.0,
+            "detection": 0.02,
+            "threshold": 1.6974442550229454,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "panns_mobilenetv1_pca_residual": {
+          "source": {
+            "auc": 0.596,
+            "pauc": 0.5474,
+            "false_alarm": 0.06,
+            "detection": 0.18,
+            "threshold": 1.8663142737320422,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5196,
+            "pauc": 0.5137,
+            "false_alarm": 0.0,
+            "detection": 0.02,
+            "threshold": 1.6229373272469374,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "panns_mobilenetv1_zmin": {
+          "source": {
+            "auc": 0.6,
+            "pauc": 0.5242,
+            "false_alarm": 0.06,
+            "detection": 0.14,
+            "threshold": 0.34037344501498956,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5404,
+            "pauc": 0.5137,
+            "false_alarm": 0.0,
+            "detection": 0.0,
+            "threshold": 0.4913208042234142,
+            "normal": 50,
+            "anomaly": 50
+          }
+        }
+      },
+      "dcase": {
+        "ced_mini_cosine_knn": {
+          "pauc": 0.5437,
+          "auc_source": 0.536,
+          "auc_target": 0.6756
+        },
+        "ced_mini_local_density": {
+          "pauc": 0.5605,
+          "auc_source": 0.3578,
+          "auc_target": 0.8298
+        },
+        "ced_mini_mahalanobis": {
+          "pauc": 0.5563,
+          "auc_source": 0.5494,
+          "auc_target": 0.5698
+        },
+        "ced_mini_pca_residual": {
+          "pauc": 0.5537,
+          "auc_source": 0.574,
+          "auc_target": 0.5608
+        },
+        "ced_mini_zmin": {
+          "pauc": 0.5347,
+          "auc_source": 0.5904,
+          "auc_target": 0.6132
+        },
+        "panns_mobilenetv1_cosine_knn": {
+          "pauc": 0.5189,
+          "auc_source": 0.4966,
+          "auc_target": 0.642
+        },
+        "panns_mobilenetv1_local_density": {
+          "pauc": 0.5032,
+          "auc_source": 0.4792,
+          "auc_target": 0.719
+        },
+        "panns_mobilenetv1_mahalanobis": {
+          "pauc": 0.5221,
+          "auc_source": 0.523,
+          "auc_target": 0.6156
+        },
+        "panns_mobilenetv1_pca_residual": {
+          "pauc": 0.5253,
+          "auc_source": 0.4808,
+          "auc_target": 0.6334
+        },
+        "panns_mobilenetv1_zmin": {
+          "pauc": 0.5205,
+          "auc_source": 0.404,
+          "auc_target": 0.7012
+        }
+      }
+    }
+  },
+  "runtime_s": 13.2
+}

@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -34,6 +35,13 @@ android {
     androidResources {
         noCompress += "glb"
     }
+    testOptions {
+        unitTests.all {
+            // 엔진 시험은 원본 데이터 zip(저장소 밖)을 읽는다. 위치는 docs/DATA.md와 같은 규칙
+            it.systemProperty("fg.data", System.getenv("FG_DATA_SOUND") ?: "${System.getProperty("user.home")}/fg-data/sound")
+            it.maxHeapSize = "2g"
+        }
+    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -56,5 +64,25 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.sceneview)
     ksp(libs.hilt.compiler)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
+    implementation(libs.work.runtime)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.serialization)
+    implementation(libs.okhttp)
+    implementation(libs.serialization.json)
+    implementation(libs.datastore.preferences)
+    implementation(libs.camera.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.mlkit.barcode)
+    implementation(libs.mlkit.text)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    testImplementation(libs.junit)
+}
+
+ksp {
+    arg("room.generateKotlin", "true")
 }

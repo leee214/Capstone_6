@@ -25,7 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,34 +32,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.factoryguardian.sound.data.Machine
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.factoryguardian.sound.ui.components.BottomActionBar
+import com.factoryguardian.sound.ui.components.Machine3D
 import com.factoryguardian.sound.ui.components.PrimaryButton
 import com.factoryguardian.sound.ui.components.TagChip
 import com.factoryguardian.sound.ui.theme.Teal500
-import io.github.sceneview.Scene
-import io.github.sceneview.math.Position
-import io.github.sceneview.node.ModelNode
-import io.github.sceneview.node.SphereNode
-import io.github.sceneview.rememberCameraManipulator
-import io.github.sceneview.rememberCameraNode
-import io.github.sceneview.rememberEngine
-import io.github.sceneview.rememberEnvironment
-import io.github.sceneview.rememberEnvironmentLoader
-import io.github.sceneview.rememberMainLightNode
-import io.github.sceneview.rememberMaterialLoader
-import io.github.sceneview.rememberModelLoader
-import io.github.sceneview.rememberNode
-import io.github.sceneview.rememberNodes
-
-/** 설비 종류 → 앱에 내장한 3D 모델(Blender에서 만든 GLB)과 녹음 지점(glTF 좌표, m). */
-data class MachineModel(val asset: String, val recPoint: Position, val center: Position, val camera: Position)
-
-fun machineModel(m: Machine): MachineModel = when {
-    m.type.contains("압축기") -> MachineModel("models/compressor.glb", Position(-0.26f, 1.178f, -0.02f), Position(0f, 0.62f, 0f), Position(1.75f, 2.05f, 2.9f))
-    m.type.contains("송풍기") -> MachineModel("models/fan.glb", Position(-0.12f, 0.62f, 0.24f), Position(0.25f, 0.62f, 0f), Position(1.9f, 1.55f, 3.2f))
-    else -> MachineModel("models/gearbox.glb", Position(-0.1f, 0.51f, 0.12f), Position(0.16f, 0.27f, 0f), Position(1.55f, 1.5f, 2.75f))
-}
 
 /**
  * 3D로 녹음 위치 보기: Blender로 만든 설비 모델을 손가락으로 돌려 보며, 녹음 지점(청록 구)과 거리·방향 안내를 확인한다.
@@ -68,55 +45,11 @@ fun machineModel(m: Machine): MachineModel = when {
  */
 @Composable
 fun ModelScreen(onBack: () -> Unit, onGuide: () -> Unit, vm: MachineViewModel = hiltViewModel()) {
-    val m = vm.machine ?: return
-    val spec = machineModel(m)
-    val engine = rememberEngine()
-    val modelLoader = rememberModelLoader(engine)
-    val materialLoader = rememberMaterialLoader(engine)
-    val environmentLoader = rememberEnvironmentLoader(engine)
-    val centerNode = rememberNode(engine) { position = spec.center }
-    val cameraNode = rememberCameraNode(engine) {
-        position = spec.camera
-        lookAt(centerNode)
-    }
-    // 녹음 지점 표식: 청록 구(맥동) + 반투명 바깥 구
-    val pin = remember {
-        SphereNode(
-            engine = engine, radius = 0.04f,
-            materialInstance = materialLoader.createColorInstance(color = androidx.compose.ui.graphics.Color(0xFF14B8A6)),
-        ).apply { position = spec.recPoint }
-    }
-    val halo = remember {
-        SphereNode(
-            engine = engine, radius = 0.07f,
-            materialInstance = materialLoader.createColorInstance(color = androidx.compose.ui.graphics.Color(0x5514B8A6)),
-        ).apply { position = spec.recPoint }
-    }
-    val nodes = rememberNodes {
-        add(centerNode)
-        add(ModelNode(modelInstance = modelLoader.createModelInstance(assetFileLocation = spec.asset)))
-        add(halo)
-        add(pin)
-    }
+    val m = vm.machine.collectAsStateWithLifecycle().value ?: return
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF5F7FA), Color(0xFFDCE3EC))))) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            Scene(
-                modifier = Modifier.fillMaxSize(),
-                engine = engine,
-                modelLoader = modelLoader,
-                materialLoader = materialLoader,
-                environmentLoader = environmentLoader,
-                cameraNode = cameraNode,
-                cameraManipulator = rememberCameraManipulator(orbitHomePosition = cameraNode.worldPosition, targetPosition = centerNode.worldPosition),
-                childNodes = nodes,
-                environment = rememberEnvironment(environmentLoader, isOpaque = false),
-                mainLightNode = rememberMainLightNode(engine) { intensity = 110_000f },
-                isOpaque = false,
-                onFrame = { frameTimeNanos ->
-                    val k = 1f + 0.35f * ((kotlin.math.sin(frameTimeNanos / 2.5e8) + 1) / 2).toFloat()
-                    halo.scale = io.github.sceneview.math.Scale(k)
-                },
-            )
+            // 녹음 지점은 GLB의 'rec_point' 노드 위치(청록 표식)
+            Machine3D(m, Modifier.fillMaxSize(), showRecPin = true, pinColor = Teal500)
             Row(Modifier.statusBarsPadding().padding(12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 RoundIconButton(Icons.AutoMirrored.Rounded.ArrowBack, onBack)
                 Spacer(Modifier.width(10.dp))

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 카메라 앱으로 찍은 사진(등록·수리)을 앱 전용 저장소에 받기 위한 경로 -->
+<paths>
+    <files-path name="photos" path="photos/" />
+</paths>

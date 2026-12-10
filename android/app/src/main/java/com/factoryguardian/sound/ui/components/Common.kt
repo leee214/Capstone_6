@@ -110,10 +110,9 @@ fun FgCard(
     padding: PaddingValues = PaddingValues(16.dp),
     content: @Composable () -> Unit,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(22.dp)
     Surface(
         modifier = modifier
-            .shadow(elevation = 2.dp, shape = shape, ambientColor = Color(0x14000000), spotColor = Color(0x1A0F2A4A))
             .then(if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier),
         shape = shape,
         color = MaterialTheme.colorScheme.surface,

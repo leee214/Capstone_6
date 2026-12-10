@@ -203,9 +203,56 @@ def fig6():
     img.save(OUT / 'fig6_app_architecture.png')
 
 
+def fig7():
+    """소음 강건성 연구 설계: 소음 증강 학습과 GAN 복원 전후의 같은 진단기 비교(경로 A·B·C)."""
+    img, d = canvas(900, 320)
+    f, fb = font(12), font(12, True)
+    blue, green, gray = ('#e8eef7', '#5a6f8f'), ('#eef6ee', '#5f8f5f'), ('#f3f3f3', '#8a8a8a')
+
+    def box(x, y, w, h, txt, col, bold=True):
+        b = (x * S, y * S, (x + w) * S, (y + h) * S)
+        d.rounded_rectangle(b, radius=8 * S, fill=col[0], outline=col[1], width=2 * S)
+        text_center(d, b, txt, fb if bold else f)
+        return b
+
+    def mid(b):
+        return (b[1] + b[3]) / 2
+
+    def elbow(p0, xm, p1):
+        """p0에서 xm까지 가로, p1 높이까지 세로, p1까지 가로 화살표."""
+        d.line([p0, (xm, p0[1]), (xm, p1[1])], fill='#444', width=2 * S)
+        arrow(d, (xm, p1[1]), p1)
+
+    d.text((14 * S, 50 * S), '학습', font=fb, fill='#222')
+    d.text((14 * S, 212 * S), '평가', font=fb, fill='#222')
+    d.line([(14 * S, 124 * S), (886 * S, 124 * S)], fill='#cccccc', width=S)
+
+    src = box(60, 28, 170, 64, '설비 원음 +\n실제 배경 소음(학습용)', gray)
+    mix = box(270, 28, 140, 64, 'SNR 혼합\n20 · 10 dB', blue)
+    arrow(d, (src[2], mid(src)), (mix[0], mid(mix)))
+    t_diag = box(450, 8, 190, 48, '소음 증강 진단기 학습', blue)
+    t_gan = box(450, 64, 190, 48, 'GAN 복원 모델 학습\n(혼합음 → 원음)', green)
+    elbow((mix[2], mid(mix)), 430 * S, (t_diag[0], mid(t_diag)))
+    elbow((mix[2], mid(mix)), 430 * S, (t_gan[0], mid(t_gan)))
+
+    y_in = box(60, 196, 170, 64, '시험 혼합음 y\n(시험용 소음, 20 · 10 · 0 dB)', gray)
+    a = box(450, 140, 190, 44, '(A) 기준 진단기', blue)
+    b = box(450, 200, 190, 44, '(B) 소음 증강 진단기', blue)
+    g = box(270, 260, 140, 44, 'GAN 복원 G(y)', green)
+    c = box(450, 260, 190, 44, '(C) B와 같은 진단기', blue)
+    for t in (a, b):
+        elbow((y_in[2], mid(y_in)), 250 * S, (t[0], mid(t)))
+    elbow((y_in[2], mid(y_in)), 250 * S, (g[0], mid(g)))
+    arrow(d, (g[2], mid(g)), (c[0], mid(c)))
+    cmp_ = box(680, 140, 206, 164, '진단 성능 비교\n\nA – B : 증강 효과\nB – C : 복원 효과\n\nAUC · 검출률 · 오경보율', gray)
+    for t in (a, b, c):
+        arrow(d, (t[2], mid(t)), (cmp_[0], mid(t)))
+    img.save(OUT / 'fig7_noise_restoration.png')
+
+
 def main():
     results = json.loads((OUT / 'results.json').read_text(encoding='utf-8'))
-    fig1(); fig2(results); fig3(results); fig6()
+    fig1(); fig2(results); fig3(results); fig6(); fig7()
     print('figures written')
 
 

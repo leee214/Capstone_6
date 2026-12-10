@@ -1,0 +1,347 @@
+{
+  "primary": "beats_as2m_center4_zmin",
+  "exploratory_repeat": true,
+  "machines": {
+    "fan": {
+      "within_condition": {
+        "legacy_t2": {
+          "source": {
+            "auc": 0.6456,
+            "pauc": 0.5411,
+            "false_alarm": 0.02,
+            "detection": 0.04
+          },
+          "target": {
+            "auc": 0.5488,
+            "pauc": 0.5347,
+            "false_alarm": 0.0,
+            "detection": 0.06
+          }
+        },
+        "beats_as2m_center4_cosine_knn": {
+          "source": {
+            "auc": 0.504,
+            "pauc": 0.4842,
+            "false_alarm": 0.1,
+            "detection": 0.04,
+            "threshold": 1.590826233025243,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5444,
+            "pauc": 0.4926,
+            "false_alarm": 0.02,
+            "detection": 0.02,
+            "threshold": 1.675953938813142,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "beats_as2m_center4_local_density": {
+          "source": {
+            "auc": 0.5372,
+            "pauc": 0.56,
+            "false_alarm": 0.04,
+            "detection": 0.16,
+            "threshold": 2.12212580821447,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5456,
+            "pauc": 0.4863,
+            "false_alarm": 0.02,
+            "detection": 0.0,
+            "threshold": 1.7107088680551015,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "beats_as2m_center4_mahalanobis": {
+          "source": {
+            "auc": 0.5564,
+            "pauc": 0.4863,
+            "false_alarm": 0.14,
+            "detection": 0.04,
+            "threshold": 1.5682674847603038,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.51,
+            "pauc": 0.4758,
+            "false_alarm": 0.2,
+            "detection": 0.08,
+            "threshold": 1.5120714495334855,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "beats_as2m_center4_pca_residual": {
+          "source": {
+            "auc": 0.562,
+            "pauc": 0.4821,
+            "false_alarm": 0.06,
+            "detection": 0.02,
+            "threshold": 1.687843266614128,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5084,
+            "pauc": 0.4758,
+            "false_alarm": 0.22,
+            "detection": 0.08,
+            "threshold": 1.5346131937668743,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "beats_as2m_center4_zmin": {
+          "source": {
+            "auc": 0.5196,
+            "pauc": 0.5032,
+            "false_alarm": 0.08,
+            "detection": 0.08,
+            "threshold": 0.764288123881812,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5908,
+            "pauc": 0.4863,
+            "false_alarm": 0.16,
+            "detection": 0.12,
+            "threshold": 0.17500077476640002,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "beats_as2m_center4_supported": {
+          "source": {
+            "auc": 0.5512,
+            "pauc": 0.4884,
+            "false_alarm": 0.12,
+            "detection": 0.04,
+            "threshold": 0.47048183745765026,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.534,
+            "pauc": 0.4863,
+            "false_alarm": 0.02,
+            "detection": 0.02,
+            "threshold": 1.6370663568512467,
+            "normal": 50,
+            "anomaly": 50
+          }
+        }
+      },
+      "dcase": {
+        "beats_as2m_center4_cosine_knn": {
+          "pauc": 0.49,
+          "auc_source": 0.4922,
+          "auc_target": 0.5542
+        },
+        "beats_as2m_center4_local_density": {
+          "pauc": 0.5242,
+          "auc_source": 0.6162,
+          "auc_target": 0.4736
+        },
+        "beats_as2m_center4_mahalanobis": {
+          "pauc": 0.4837,
+          "auc_source": 0.5574,
+          "auc_target": 0.507
+        },
+        "beats_as2m_center4_pca_residual": {
+          "pauc": 0.4826,
+          "auc_source": 0.5702,
+          "auc_target": 0.5096
+        },
+        "beats_as2m_center4_zmin": {
+          "pauc": 0.4921,
+          "auc_source": 0.6288,
+          "auc_target": 0.437
+        },
+        "beats_as2m_center4_supported": {
+          "pauc": 0.4879,
+          "auc_source": 0.4032,
+          "auc_target": 0.6566
+        }
+      }
+    },
+    "gearbox": {
+      "within_condition": {
+        "legacy_t2": {
+          "source": {
+            "auc": 0.5984,
+            "pauc": 0.5074,
+            "false_alarm": 0.02,
+            "detection": 0.04
+          },
+          "target": {
+            "auc": 0.586,
+            "pauc": 0.5368,
+            "false_alarm": 0.0,
+            "detection": 0.0
+          }
+        },
+        "beats_as2m_center4_cosine_knn": {
+          "source": {
+            "auc": 0.592,
+            "pauc": 0.5074,
+            "false_alarm": 0.02,
+            "detection": 0.0,
+            "threshold": 1.9020667594837033,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.584,
+            "pauc": 0.5389,
+            "false_alarm": 0.02,
+            "detection": 0.06,
+            "threshold": 1.5791255574658076,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "beats_as2m_center4_local_density": {
+          "source": {
+            "auc": 0.6364,
+            "pauc": 0.5937,
+            "false_alarm": 0.04,
+            "detection": 0.26,
+            "threshold": 0.9578682120732628,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.53,
+            "pauc": 0.5221,
+            "false_alarm": 0.08,
+            "detection": 0.1,
+            "threshold": 1.761280853312344,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "beats_as2m_center4_mahalanobis": {
+          "source": {
+            "auc": 0.5976,
+            "pauc": 0.5032,
+            "false_alarm": 0.04,
+            "detection": 0.0,
+            "threshold": 1.9588266343246625,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5716,
+            "pauc": 0.5579,
+            "false_alarm": 0.0,
+            "detection": 0.04,
+            "threshold": 1.5185817040311642,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "beats_as2m_center4_pca_residual": {
+          "source": {
+            "auc": 0.6104,
+            "pauc": 0.5095,
+            "false_alarm": 0.04,
+            "detection": 0.0,
+            "threshold": 1.9267643918820911,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5508,
+            "pauc": 0.5411,
+            "false_alarm": 0.0,
+            "detection": 0.04,
+            "threshold": 1.5464583009131412,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "beats_as2m_center4_zmin": {
+          "source": {
+            "auc": 0.5828,
+            "pauc": 0.5263,
+            "false_alarm": 0.02,
+            "detection": 0.1,
+            "threshold": 0.3490894421563585,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.6132,
+            "pauc": 0.5705,
+            "false_alarm": 0.04,
+            "detection": 0.16,
+            "threshold": -0.0877243158231109,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "beats_as2m_center4_supported": {
+          "source": {
+            "auc": 0.6212,
+            "pauc": 0.5263,
+            "false_alarm": 0.04,
+            "detection": 0.04,
+            "threshold": 1.1031987407379218,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5624,
+            "pauc": 0.5453,
+            "false_alarm": 0.0,
+            "detection": 0.02,
+            "threshold": 1.2438105838235403,
+            "normal": 50,
+            "anomaly": 50
+          }
+        }
+      },
+      "dcase": {
+        "beats_as2m_center4_cosine_knn": {
+          "pauc": 0.5247,
+          "auc_source": 0.6032,
+          "auc_target": 0.5352
+        },
+        "beats_as2m_center4_local_density": {
+          "pauc": 0.5558,
+          "auc_source": 0.4194,
+          "auc_target": 0.6736
+        },
+        "beats_as2m_center4_mahalanobis": {
+          "pauc": 0.5289,
+          "auc_source": 0.6148,
+          "auc_target": 0.5348
+        },
+        "beats_as2m_center4_pca_residual": {
+          "pauc": 0.5284,
+          "auc_source": 0.6006,
+          "auc_target": 0.5484
+        },
+        "beats_as2m_center4_zmin": {
+          "pauc": 0.55,
+          "auc_source": 0.6458,
+          "auc_target": 0.5186
+        },
+        "beats_as2m_center4_supported": {
+          "pauc": 0.5347,
+          "auc_source": 0.4748,
+          "auc_target": 0.6962
+        }
+      }
+    }
+  },
+  "runtime_s": 11.6
+}

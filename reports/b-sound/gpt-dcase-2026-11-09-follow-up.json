@@ -1,0 +1,244 @@
+{
+  "primary": "patch_clip_fusion",
+  "calibration_percentile": 95,
+  "exploratory_repeat": true,
+  "split": {
+    "source_fit": 900,
+    "source_calibration": 90,
+    "target_registration": 10,
+    "test_normal_per_condition": 50,
+    "test_anomaly_per_condition": 50
+  },
+  "environment": {
+    "python": "3.13.3",
+    "numpy": "2.4.4",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "machines": {
+    "fan": {
+      "metrics": {
+        "legacy_t2": {
+          "source": {
+            "auc": 0.6456,
+            "pauc": 0.5411,
+            "false_alarm": 0.02,
+            "detection": 0.04
+          },
+          "target": {
+            "auc": 0.5488,
+            "pauc": 0.5347,
+            "false_alarm": 0.0,
+            "detection": 0.06
+          }
+        },
+        "logmel_knn_at_95": {
+          "source": {
+            "auc": 0.7112,
+            "pauc": 0.5032,
+            "false_alarm": 0.06,
+            "detection": 0.06,
+            "threshold": 1.324646391762074,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.552,
+            "pauc": 0.5032,
+            "false_alarm": 0.04,
+            "detection": 0.06,
+            "threshold": 0.6427035828436743,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "temporal_patches": {
+          "source": {
+            "auc": 0.5308,
+            "pauc": 0.5074,
+            "false_alarm": 0.04,
+            "detection": 0.06,
+            "threshold": 1.1845588071365851,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.4992,
+            "pauc": 0.4842,
+            "false_alarm": 0.18,
+            "detection": 0.1,
+            "threshold": 1.6421363269867024,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "patch_clip_fusion": {
+          "source": {
+            "auc": 0.6684,
+            "pauc": 0.5074,
+            "false_alarm": 0.06,
+            "detection": 0.06,
+            "threshold": 1.1660022430498764,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5312,
+            "pauc": 0.48,
+            "false_alarm": 0.12,
+            "detection": 0.06,
+            "threshold": 0.9758478308913504,
+            "normal": 50,
+            "anomaly": 50
+          }
+        }
+      },
+      "demo_examples": {
+        "source": [
+          {
+            "clip": "fan/test/section_00_source_test_normal_0027_n_A.wav",
+            "label": "normal",
+            "prediction": "normal",
+            "score": -1.0361889380379643,
+            "threshold": 1.1660022430498764
+          },
+          {
+            "clip": "fan/test/section_00_source_test_anomaly_0000_n_B.wav",
+            "label": "anomaly",
+            "prediction": "anomaly",
+            "score": 2.5437150769684886,
+            "threshold": 1.1660022430498764
+          }
+        ],
+        "target": [
+          {
+            "clip": "fan/test/section_00_target_test_normal_0032_n_E.wav",
+            "label": "normal",
+            "prediction": "normal",
+            "score": -0.9058861126084988,
+            "threshold": 0.9758478308913504
+          },
+          {
+            "clip": "fan/test/section_00_target_test_anomaly_0015_n_D.wav",
+            "label": "anomaly",
+            "prediction": "anomaly",
+            "score": 1.1612491265390668,
+            "threshold": 0.9758478308913504
+          }
+        ]
+      }
+    },
+    "gearbox": {
+      "metrics": {
+        "legacy_t2": {
+          "source": {
+            "auc": 0.5984,
+            "pauc": 0.5074,
+            "false_alarm": 0.02,
+            "detection": 0.04
+          },
+          "target": {
+            "auc": 0.586,
+            "pauc": 0.5368,
+            "false_alarm": 0.0,
+            "detection": 0.0
+          }
+        },
+        "logmel_knn_at_95": {
+          "source": {
+            "auc": 0.57,
+            "pauc": 0.5011,
+            "false_alarm": 0.02,
+            "detection": 0.06,
+            "threshold": 1.1815174325664761,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5848,
+            "pauc": 0.5705,
+            "false_alarm": 0.0,
+            "detection": 0.12,
+            "threshold": 1.3062833104601665,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "temporal_patches": {
+          "source": {
+            "auc": 0.5152,
+            "pauc": 0.5137,
+            "false_alarm": 0.04,
+            "detection": 0.04,
+            "threshold": 2.09156382704524,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.558,
+            "pauc": 0.5263,
+            "false_alarm": 0.06,
+            "detection": 0.1,
+            "threshold": 1.4178650654882363,
+            "normal": 50,
+            "anomaly": 50
+          }
+        },
+        "patch_clip_fusion": {
+          "source": {
+            "auc": 0.5604,
+            "pauc": 0.5242,
+            "false_alarm": 0.02,
+            "detection": 0.04,
+            "threshold": 1.4795249478075656,
+            "normal": 50,
+            "anomaly": 50
+          },
+          "target": {
+            "auc": 0.5788,
+            "pauc": 0.5411,
+            "false_alarm": 0.04,
+            "detection": 0.14,
+            "threshold": 1.2510439202646249,
+            "normal": 50,
+            "anomaly": 50
+          }
+        }
+      },
+      "demo_examples": {
+        "source": [
+          {
+            "clip": "gearbox/test/section_00_source_test_normal_0035_pro_E.wav",
+            "label": "normal",
+            "prediction": "normal",
+            "score": -0.45486868253570356,
+            "threshold": 1.4795249478075656
+          },
+          {
+            "clip": "gearbox/test/section_00_source_test_anomaly_0027_pro_D.wav",
+            "label": "anomaly",
+            "prediction": "anomaly",
+            "score": 1.5282843173739298,
+            "threshold": 1.4795249478075656
+          }
+        ],
+        "target": [
+          {
+            "clip": "gearbox/test/section_00_target_test_normal_0041_pro_Z.wav",
+            "label": "normal",
+            "prediction": "normal",
+            "score": -1.1478713213409877,
+            "threshold": 1.2510439202646249
+          },
+          {
+            "clip": "gearbox/test/section_00_target_test_anomaly_0012_pro_X.wav",
+            "label": "anomaly",
+            "prediction": "anomaly",
+            "score": 1.932350652227104,
+            "threshold": 1.2510439202646249
+          }
+        ]
+      }
+    }
+  },
+  "runtime_s": 32.5
+}

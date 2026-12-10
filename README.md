@@ -3,7 +3,7 @@
 > 고객 공장을 방문해 설비를 등록하고, 현장 담당자가 휴대폰으로 10초 녹음하면
 > **정상·이상 판정과 점검 추세**를 주고, 수리 피드백으로 불량 소리가 쌓이면 **원인 후보**까지 주는 1:1 맞춤형 서비스.
 
-- 상태(2026-10-28): 진단 엔진과 공개 데이터 실험, 중간 테크니컬 리포트 완료. 휴대폰 앱·서버는 미구현.
+- 상태(2026-11-09): 진단 엔진·공개 데이터 실험·중간 보고서 완료. 현장 앱(안드로이드)은 녹음·품질 검사·휴대폰 내 판정·로컬 저장·업로드 대기열·QR·명판 인식·등록 모드까지 구현. 서비스 서버·관리자 웹은 미구현.
 - 데이터: 모두 공개 **실측** 데이터. 소리를 만들어 학습·평가에 쓰지 않는다. 데이터 파일은 저장소에 없다 → [docs/DATA.md](docs/DATA.md)
 
 ## 1. 개요
@@ -26,7 +26,7 @@
 | 공기압축기(정상 + 불량 7종, 1,800개) | 원인 8종 분류(녹음 번호 구간 분할) | 로지스틱 회귀 100.0%, 랜덤 포레스트 99.3% |
 | 공기압축기 | 정상만 학습한 이상 탐지 | T² AUC 1.000, 정상 오경보 8.8% (X̄-R 29.4%) |
 | DCASE 2025 팬·기어박스(공장 소음 섞임) | 새 운전 조건 등록(정상 10개) | 팬 새 조건 정상 오경보 100% → 0% |
-| DCASE 2025 팬·기어박스 | 이상 탐지 | T² AUC 0.55~0.65 → 소음에 강한 특징 필요 |
+| DCASE 2025 팬·기어박스 | 이상 탐지 | T² AUC 0.55~0.65, 관리한계 기준 검출률 0~6% → 소음에 강한 특징 필요 |
 
 ## 4. 폴더 구조
 
@@ -38,15 +38,17 @@ docs/
   B_SOUND_DESIGN.md     설계서(서비스·시스템·엔진·데이터·평가·시연·일정)
   DATA.md               데이터 출처·다운로드·검증 방법
   TEAM_AGENT_GUIDE.md   팀원·AI 도구 작업 규칙
+  RERECORD_TEST.md      휴대폰 재녹음 시험 절차
   team.md               개발 역할 분담
   CHANGELOG.md          날짜별 변경 기록(무엇을/어떻게/결과/왜)
-  report/               중간 테크니컬 리포트 공통본(_공통.docx, .pdf)
+  report/               중간 보고서 공통본(중간_보고서_공통: 팀 구성안, _공통: 2단 테크니컬 리포트)
   reports/              조사 자료(공개 소리 데이터 조사)
 data/sound/             다운로드 기록(크기·해시). 데이터 파일 자체는 없음
 scripts/                데이터 다운로드·검증 스크립트
 sound/                  진단 엔진·실험·그림·보고서 생성 코드
 reports/b-sound/        실험 결과 JSON, 보고서 그림
-android/                현장 앱(Kotlin, Jetpack Compose, SceneView). 빌드는 ASCII 경로에서(art/build_install.ps1)
+android/                현장 앱(Kotlin, Compose, Room, WorkManager, CameraX, ML Kit). 빌드는 ASCII 경로에서(art/build_install.ps1)
+  tools/                개발용 동기화 시험 서버
 ```
 
 ## 5. 실행 방법
@@ -58,10 +60,15 @@ python scripts/download_dcase2025.py       # DCASE 팬·기어박스 약 690 MB
 python sound/run_experiments.py            # 공기압축기 실험 → reports/b-sound/results.json (CPU 약 25초)
 python sound/dcase_experiments.py          # DCASE 기법 비교 → dcase-results.json
 python sound/dcase_engine_select.py        # DCASE 엔진 후보·새 조건 등록 → dcase-engine.json (약 2분)
-python sound/make_figures.py               # 그림 1~3
+python sound/make_figures.py               # 보고서 그림
 python sound/build_report.py               # docs/report/*_공통.docx (PDF는 Word로 내보내기)
+python sound/build_team_report.py          # docs/report/중간_보고서_공통.docx
+python sound/rerecord_playlist.py          # 휴대폰 재녹음 시험 재생 파일 → <FG_DATA_SOUND>/rerecord (절차: docs/RERECORD_TEST.md)
+python sound/rerecord_compare.py --in <폴더>  # 재녹음 결과를 원본 판정과 비교
+python sound/export_app_models.py          # 앱 정상 기준·원인 분류기(assets/engine), Kotlin 시험 기준값
 ```
 
+- 앱 엔진 단위 시험(Kotlin 대 Python, 원본 데이터 필요): `android`에서 `gradlew :app:testDebugUnitTest`
 - 데이터 기본 위치는 `<홈>/fg-data/sound`. 다른 곳이면 환경 변수 `FG_DATA_SOUND`로 지정한다.
 - Windows 콘솔에서 한글이 깨지면 `PYTHONIOENCODING=utf-8`을 설정한다.
 
@@ -85,8 +92,9 @@ python sound/build_report.py               # docs/report/*_공통.docx (PDF는 W
 ## 7. 남은 작업
 
 1. 소음에 강한 특징(사전학습 음향 임베딩) 비교
-2. 현장 앱 녹음·휴대폰 내 판정·동기화 모듈, 서비스 서버·DB, 관리자 웹
+2. 서비스 서버·DB·관리자 웹(앱 업로드 API는 `docs/team.md`), 실제 휴대폰에서 앱 시험(UNPROCESSED 지원 기기, QR 스티커)
 3. 휴대폰 재녹음 실측 시험 세트, 실제 설비 녹음
 4. 확신도 보정·판단 보류·미등록 유형 판별
+5. 소음 강건성: 실제 배경 소음 SNR 증강 학습과 GAN 작동음 복원 비교(설계 완료, 실험 미실시)
 
 역할 분담은 [docs/team.md](docs/team.md).
