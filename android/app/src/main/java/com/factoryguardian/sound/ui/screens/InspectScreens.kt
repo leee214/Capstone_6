@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
+import kotlinx.coroutines.launch
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -12,6 +13,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -91,6 +93,7 @@ import com.factoryguardian.sound.data.Machine
 import com.factoryguardian.sound.data.MachineStatus
 import com.factoryguardian.sound.data.ServiceStage
 import com.factoryguardian.sound.engine.QualityChecker
+import com.factoryguardian.sound.engine.CompressorResNet
 import com.factoryguardian.sound.ui.components.BottomActionBar
 import com.factoryguardian.sound.ui.components.CheckLine
 import com.factoryguardian.sound.ui.components.FgCard
@@ -160,6 +163,7 @@ fun PinOverlay(pin: Offset, modifier: Modifier = Modifier, label: String? = null
 
 @Composable
 fun MachineDetailScreen(
+    onImported: () -> Unit,
     onBack: () -> Unit, onStart: () -> Unit, onTrend: () -> Unit, onRepair: () -> Unit, onEnroll: () -> Unit, onAddCondition: () -> Unit, onResult: () -> Unit = {},
     vm: MachineViewModel = hiltViewModel(),
 ) {
@@ -192,6 +196,32 @@ fun MachineDetailScreen(
                 Spacer(Modifier.height(18.dp))
 
                 val last = m.history.lastOrNull()
+                if (m.id == "AC-01" && !enrolling) {
+                    val context = LocalContext.current
+                    val scope = androidx.compose.runtime.rememberCoroutineScope()
+                    var busy by remember { mutableStateOf(false) }
+                    var issue by remember { mutableStateOf("") }
+                    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                        if (uri != null) scope.launch {
+                            busy = true
+                            issue = ""
+                            try {
+                                vm.importComparison(context, uri)
+                                onImported()
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                issue = e.localizedMessage ?: "WAV를 읽을 수 없습니다."
+                            } finally { busy = false }
+                        }
+                    }
+                    androidx.compose.material3.OutlinedButton(
+                        enabled = !busy, onClick = { picker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (busy) "WAV 읽는 중" else "같은 WAV로 비교 점검") }
+                    Text(issue.ifBlank { "16비트 PCM WAV · 처음 최대 10초 · 기본 운전 조건" },
+                        style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(12.dp))
+                }
                 if (last != null) {
                     FgCard(Modifier.fillMaxWidth(), onClick = onResult) {
                         Column {
@@ -257,7 +287,7 @@ fun MachineDetailScreen(
                         Text(if (m.stage == ServiceStage.CAUSE_MODEL) "원인 분류 적용됨" else "원인 분류 준비 중", style = MaterialTheme.typography.titleSmall)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            if (m.stage == ServiceStage.CAUSE_MODEL) "이상이면 원인 후보와 확률(분류 트리 투표 비율)을 함께 알려 드립니다."
+                            if (m.stage == ServiceStage.CAUSE_MODEL) "이상이면 원인 후보와 분류 점수를 함께 알려 드립니다."
                             else "수리 결과가 쌓이면 원인 분류가 자동으로 적용됩니다.",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -329,6 +359,7 @@ fun GuideScreen(onBack: () -> Unit, onReady: () -> Unit, vm: MachineViewModel = 
     val m = vm.machine.collectAsStateWithLifecycle().value ?: return
     val context = LocalContext.current
     var condition by remember(m.id) { mutableStateOf(m.conditions.firstOrNull()?.id) }
+    val automatic = CompressorResNet.appliesTo(m.id, m.baselineId, m.causeModelId)
     var c1 by remember { mutableStateOf(false) }
     var c2 by remember { mutableStateOf(false) }
     var c3 by remember { mutableStateOf(false) }
@@ -394,28 +425,30 @@ fun GuideScreen(onBack: () -> Unit, onReady: () -> Unit, vm: MachineViewModel = 
                 TagChip("마이크를 설비 쪽으로", icon = Icons.Rounded.StayCurrentPortrait)
             }
             Spacer(Modifier.height(12.dp))
-            Text("운전 조건", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                m.conditions.forEach { c ->
-                    FilterChip(
-                        selected = condition == c.id, onClick = { condition = c.id },
-                        label = { Text(c.name) },
-                        leadingIcon = if (condition == c.id) ({ Icon(Icons.Rounded.CheckCircle, null, Modifier.size(16.dp)) }) else null,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer),
-                    )
+            if (!automatic || m.conditions.size > 1) {
+                Text("운전 조건", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    m.conditions.forEach { c ->
+                        FilterChip(
+                            selected = condition == c.id, onClick = { condition = c.id },
+                            label = { Text(c.name) },
+                            leadingIcon = if (condition == c.id) ({ Icon(Icons.Rounded.CheckCircle, null, Modifier.size(16.dp)) }) else null,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer),
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(4.dp))
-            CheckLine("설비가 선택한 조건으로 5분 이상 운전 중", c1, { c1 = !c1 })
-            CheckLine("주변 작업 소음(타격·그라인더)이 없음", c2, { c2 = !c2 })
+            CheckLine(if (automatic && m.conditions.size == 1) "설비가 운전 중" else "설비가 선택한 조건으로 5분 이상 운전 중", c1, { c1 = !c1 })
+            if (!automatic) CheckLine("주변 작업 소음(타격·그라인더)이 없음", c2, { c2 = !c2 })
             CheckLine("휴대폰 케이스가 설비에 닿지 않음", c3, { c3 = !c3 })
             Spacer(Modifier.weight(1f))
             PrimaryButton(
                 if (!camOk || cameraError != null || ok) "녹음 시작 · 10초" else "위치 확인 없이 녹음 · 10초",
                 { condition?.let { vm.startInspection(it); onReady() } },
-                icon = Icons.Rounded.Mic, enabled = condition != null && c1 && c2 && c3,
+                icon = Icons.Rounded.Mic, enabled = condition != null && c1 && (automatic || c2) && c3,
             )
         }
     }
@@ -617,7 +650,7 @@ fun AnalyzingScreen(onDone: () -> Unit, onRetry: () -> Unit, vm: AnalyzingViewMo
         "녹음 품질 검사" to (vm.quality?.let { "통과 · ${it.items.size}개 항목" } ?: "길이·크기·클리핑·끊김"),
         "특징 추출" to "STFT → 로그 멜 64대역 → 129차원",
         "정상 기준과 비교" to "Hotelling T² · $condName 기준",
-        if (m?.stage == ServiceStage.CAUSE_MODEL) "원인 후보 계산" to "원인 분류기(트리 300개) · 대역별 차이" else "달라진 대역 계산" to "정상 대비 대역별 차이",
+            if (m?.stage == ServiceStage.CAUSE_MODEL) "원인 후보 계산" to "고장별 점수 · 대역별 차이" else "달라진 대역 계산" to "정상 대비 대역별 차이",
         "결과 저장" to "휴대폰 저장 후 서버 동기화 대기열",
     )
     Column(

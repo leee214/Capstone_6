@@ -9,6 +9,7 @@ import com.factoryguardian.sound.data.db.RepairEntity
 import com.factoryguardian.sound.data.db.UploadState
 import com.factoryguardian.sound.engine.Dsp
 import com.factoryguardian.sound.engine.Enrollment
+import com.factoryguardian.sound.engine.CompressorResNet
 import com.factoryguardian.sound.engine.T2Engine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -26,7 +27,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Serializable data class BandJson(val label: String, val loHz: Double, val hiHz: Double, val diffDb: Double, val flagged: Boolean)
-@Serializable data class CauseJson(val id: String, val name: String, val p: Double)
+@Serializable data class CauseJson(val id: String, val name: String, val p: Double, val model: String? = null)
 @Serializable data class QualityJson(val key: String, val name: String, val value: String, val passed: Boolean, val guide: String)
 
 /** 화면이 쓰는 데이터 창구. 로컬 DB(Room)와 설비 기준 파일을 합쳐 화면 모델을 만든다. 서버 연동은 sync 패키지가 맡는다. */
@@ -57,7 +58,7 @@ class FgRepository @Inject constructor(
         val engine = e.baselineId?.let { runCatching { baselines.engine(it) }.getOrNull() }
         val history = insps.filter { it.machineId == e.id }.map { it.toRecord() }
         val conditions = if (engine != null && !e.enrolling) {
-            engine.baseline.conditions.map {
+            engine.baseline.conditions.filterNot { CompressorResNet.isLegacyPreset(it.id) }.map {
                 OperatingCondition(it.id, it.name, it.detail.ifBlank { engine.baseline.title }, it.enrolled, it.enrolled, it.ucl)
             }
         } else {
@@ -115,7 +116,7 @@ class FgRepository @Inject constructor(
         val bands = json.decodeFromString(ListSerializer(BandJson.serializer()), e.bandsJson)
         val causes = json.decodeFromString(ListSerializer(CauseJson.serializer()), e.causesJson)
         val mel = json.decodeFromString(ListSerializer(Double.serializer()), e.meanMelJson)
-        val cond = m.conditions.firstOrNull { it.id == e.conditionId }
+        val cond = m.conditions.firstOrNull { it.id == e.conditionId }?.copy(name = e.conditionName)
             ?: OperatingCondition(e.conditionId, e.conditionName, "", 0, 0, e.ucl)
         val baseMel = engine?.let { en ->
             val c = en.condition(e.conditionId)
@@ -124,6 +125,12 @@ class FgRepository @Inject constructor(
         val (bs, cs) = spectra(baseMel ?: mel, mel)
         val top = bands.filter { it.flagged }.maxByOrNull { kotlin.math.abs(it.diffDb) }
         val anomaly = e.t2 > e.ucl
+        val first = causes.firstOrNull()?.takeIf {
+            it.model in setOf("compressor-initial-a-rf300", CompressorResNet.MODEL_ID) &&
+                (e.conditionId == "default" || e.conditionId == CompressorResNet.AMBIENT_ID)
+        }
+        // The supplemental reference can only be reached after a default T² alarm.
+        val originalAlarm = anomaly || e.baselineId == CompressorResNet.AMBIENT_ID
         return InspectionResult(
             id = e.id, machine = m, condition = cond, createdLabel = dateLabel(e.createdAt), createdAt = e.createdAt,
             t2 = e.t2.toFloat(), ucl = e.ucl.toFloat(),
@@ -131,6 +138,14 @@ class FgRepository @Inject constructor(
             bands = bands.map { BandDiff(it.label, it.diffDb.toFloat(), it.flagged) },
             causes = causes.filter { it.id != NORMAL_CLASS }.take(3).map { CauseCandidate(it.name, it.p.toFloat(), checkItems(it.id), it.id) },
             normalProbability = e.normalProbability?.toFloat(),
+            comparisonTop = first?.name,
+            comparisonGated = first?.let {
+                when {
+                    !originalAlarm -> "정상"
+                    it.id == NORMAL_CLASS -> "원인 확인 중"
+                    else -> it.name
+                }
+            },
             baseChecklist = baseChecklist(anomaly, bands),
             qualityScore = e.qualityScore, analyzedOnDeviceMs = e.analyzedMs.toInt(),
             baselineSpectrum = bs, currentSpectrum = cs,

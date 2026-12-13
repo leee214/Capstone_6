@@ -73,7 +73,8 @@ class EngineTest {
 
     @Test
     fun featuresT2AndCausesMatchPython() {
-        val forest = ForestClassifier.parse(File(assets, "rf_compressor.json").readText())
+        val flavor = com.factoryguardian.sound.BuildConfig.FLAVOR
+        val forest = ForestClassifier.parse(File("src/$flavor/assets/engine/rf_compressor.json").readText())
         for (c in vectors["clips"]!!.jsonArray.map { it.jsonObject }) {
             val dataset = c["dataset"]!!.jsonPrimitive.content
             val x = readClip(dataset, c["zip_entry"]!!.jsonPrimitive.content)

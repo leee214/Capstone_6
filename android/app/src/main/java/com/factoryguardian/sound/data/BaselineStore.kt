@@ -32,7 +32,20 @@ class BaselineStore @Inject constructor(@ApplicationContext private val context:
     }
 
     fun engine(baselineId: String): T2Engine? = engines[baselineId] ?: read("baseline_$baselineId.json")?.let {
-        T2Engine.parse(it).also { e -> engines[baselineId] = e }
+        var engine = T2Engine.parse(it)
+        if (isLocal(baselineId) && (baselineId == "compressor_iit" || baselineId.startsWith("compressor_iit__"))) {
+            // Older enrollments live on the phone and take precedence over packaged assets.
+            val stock = context.assets.open("engine/baseline_compressor_iit.json").bufferedReader().use { r ->
+                T2Engine.parse(r.readText()).baseline
+            }
+            val local = engine.baseline
+            val additions = stock.conditions.filter { c -> c.id.startsWith("speaker_") && local.conditions.none { it.id == c.id } }
+            if (additions.isNotEmpty() && local.feature_mean == stock.feature_mean && local.feature_scale == stock.feature_scale
+                && local.precision == stock.precision && local.window_len == stock.window_len) {
+                engine = T2Engine(local.copy(conditions = local.conditions + additions))
+            }
+        }
+        engine.also { e -> engines[baselineId] = e }
     }
 
     fun forest(modelId: String): ForestClassifier? = forests[modelId] ?: read("$modelId.json")?.let {

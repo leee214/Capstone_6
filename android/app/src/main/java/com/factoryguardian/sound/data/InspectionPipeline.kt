@@ -14,6 +14,7 @@ import com.factoryguardian.sound.MainActivity
 import com.factoryguardian.sound.R
 import com.factoryguardian.sound.audio.AudioCapture
 import com.factoryguardian.sound.data.db.InspectionEntity
+import com.factoryguardian.sound.engine.CompressorResNet
 import com.factoryguardian.sound.engine.Dsp
 import com.factoryguardian.sound.engine.QualityChecker
 import com.factoryguardian.sound.engine.QualityReport
@@ -64,6 +65,7 @@ class InspectionPipeline @Inject constructor(
     @ApplicationContext private val context: Context,
     private val repo: FgRepository,
     private val baselines: BaselineStore,
+    private val resNet: CompressorResNet,
     private val settings: SettingsStore,
     private val session: InspectionSession,
     private val sync: SyncScheduler,
@@ -91,14 +93,33 @@ class InspectionPipeline @Inject constructor(
         val m = checkNotNull(repo.machineEntity(machineId)) { "설비 $machineId 없음" }
         val baselineId = checkNotNull(m.baselineId) { "이 설비는 아직 정상 기준이 없습니다(등록 중)" }
         val engine = checkNotNull(baselines.engine(baselineId)) { "정상 기준 파일($baselineId)을 읽지 못했습니다" }
-        val cond = engine.condition(session.conditionId ?: engine.baseline.conditions.first().id)
+        val useResNet = CompressorResNet.appliesTo(machineId, baselineId, m.causeModelId)
+        val requested = if (useResNet) CompressorResNet.operatingCondition(session.conditionId) else session.conditionId
+        val cond = engine.condition(requested ?: engine.baseline.conditions.first().id)
         val started = System.nanoTime()
 
-        val judgment = engine.judge(rec.signal, cond.id)
+        val selected = engine.judge(rec.signal, cond.id)
         onStep(0)
         onStep(1)
         val forest = m.causeModelId?.let { baselines.forest(it) }
-        val causes = forest?.rank(judgment.windowFeatures).orEmpty()
+        val causes = if (useResNet) {
+            val catalog = checkNotNull(forest).file
+            resNet.rank(rec.signal, catalog.classes.zip(catalog.class_names).toMap())
+        } else {
+            forest?.rank(selected.windowFeatures).orEmpty()
+        }
+        val causeModel = if (useResNet) CompressorResNet.MODEL_ID else m.causeModelId
+        val healthy = causes.firstOrNull { it.classId == forest?.file?.normal_class }?.probability
+        val judgment = when {
+            !useResNet -> selected
+            cond.id == "default" -> CompressorResNet.automaticJudgment(selected, healthy) {
+                baselines.engine(CompressorResNet.AMBIENT_ID)?.takeIf { it.baseline.window_len == engine.baseline.window_len }
+            }
+            else -> CompressorResNet.confirmReference(engine, selected, healthy)
+        }
+        // Keep the score, limit and condition ID of the reference that actually determined the decision.
+        val referenceName = if (judgment.conditionId == cond.id || judgment.baselineId == CompressorResNet.AMBIENT_ID)
+            judgment.conditionName else "${cond.name} · 재확인 기준 ${judgment.conditionName}"
         val meanMel = List(Dsp.N_MELS) { b -> judgment.windowFeatures.sumOf { it[b] } / judgment.windowFeatures.size }
         onStep(2)
         val analyzedMs = (System.nanoTime() - started) / 1_000_000
@@ -108,17 +129,17 @@ class InspectionPipeline @Inject constructor(
         Wav.write(wav, rec.signal, Dsp.FS)
         val json = FgRepository.json
         val entity = InspectionEntity(
-            id = id, machineId = machineId, createdAt = session.createdAtOverride ?: System.currentTimeMillis(), conditionId = cond.id, conditionName = cond.name,
+            id = id, machineId = machineId, createdAt = session.createdAtOverride ?: System.currentTimeMillis(), conditionId = judgment.conditionId, conditionName = referenceName,
             t2 = judgment.t2, ucl = judgment.ucl,
             windowT2Json = json.encodeToString(ListSerializer(Double.serializer()), judgment.windowT2),
             bandsJson = json.encodeToString(ListSerializer(BandJson.serializer()), judgment.bands.map { BandJson(it.label, it.loHz, it.hiHz, it.diffDb, it.flagged) }),
-            causesJson = json.encodeToString(ListSerializer(CauseJson.serializer()), causes.map { CauseJson(it.classId, it.name, it.probability) }),
-            normalProbability = causes.firstOrNull { it.classId == forest?.file?.normal_class }?.probability,
+            causesJson = json.encodeToString(ListSerializer(CauseJson.serializer()), causes.map { CauseJson(it.classId, it.name, it.probability, causeModel) }),
+            normalProbability = healthy,
             meanMelJson = json.encodeToString(ListSerializer(Double.serializer()), meanMel),
             qualityScore = quality.score,
             qualityJson = json.encodeToString(ListSerializer(QualityJson.serializer()), quality.items.map { QualityJson(it.key, it.name, it.value, it.passed, it.guide) }),
             analyzedMs = analyzedMs, audioPath = wav.absolutePath, audioBytes = wav.length(),
-            inspector = settings.current().inspector, baselineId = baselineId, engineVersion = T2Engine.ENGINE_VERSION,
+            inspector = settings.current().inspector, baselineId = judgment.baselineId, engineVersion = T2Engine.ENGINE_VERSION,
             sourceLabel = rec.sourceLabel,
         )
         repo.saveInspection(entity)

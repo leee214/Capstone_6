@@ -89,6 +89,8 @@ data class InspectionResult(
     val causes: List<CauseCandidate>,
     /** 원인 분류기의 '정상' 확률. 이상 판정인데 이 값이 가장 크면 원인을 단정하지 않는다. */
     val normalProbability: Float?,
+    val comparisonTop: String? = null,
+    val comparisonGated: String? = null,
     val baseChecklist: List<String>,
     val qualityScore: Int,
     val analyzedOnDeviceMs: Int,

@@ -17,6 +17,7 @@ import com.factoryguardian.sound.data.db.UploadState
 import com.factoryguardian.sound.engine.BaselineFile
 import com.factoryguardian.sound.engine.Dsp
 import com.factoryguardian.sound.engine.Enrollment
+import com.factoryguardian.sound.engine.CompressorResNet
 import com.factoryguardian.sound.engine.QualityChecker
 import com.factoryguardian.sound.engine.QualityReport
 import com.factoryguardian.sound.engine.Wav
@@ -163,9 +164,10 @@ class EnrollViewModel @Inject constructor(
     private suspend fun startAddCondition(id: String) {
         val m = repo.machineEntity(id) ?: return
         val engine = m.baselineId?.let { baselines.engine(it) } ?: return
-        val locked = engine.baseline.conditions.map { DraftCondition(it.id, it.name, it.detail, it.enrolled, locked = true) }
+        val locked = engine.baseline.conditions.filterNot { CompressorResNet.isLegacyPreset(it.id) }
+            .map { DraftCondition(it.id, it.name, it.detail, it.enrolled, locked = true) }
         val added = repo.conditionsOf(id).map { DraftCondition(it.id, it.name, it.description, it.requiredClips) }
-            .filter { a -> locked.none { it.id == a.id } }
+            .filter { a -> !CompressorResNet.isLegacyPreset(a.id) && locked.none { it.id == a.id } }
         store.pendingBaseline = null
         store.draft.value = EnrollDraft(addCondition = true, machineId = m.id, name = m.name, location = m.location, conditions = locked + added,
             baseBaselineId = m.baselineId, recordingPoint = m.recordingPoint, spotPhoto = m.spotPhotoPath, pinX = m.pinX, pinY = m.pinY)

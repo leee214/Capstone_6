@@ -109,6 +109,7 @@ fun FgNavHost(debugRoute: String? = null, nav: NavHostController = rememberNavCo
         composable(Routes.MACHINE, idArg) { e ->
             val id = e.arguments?.getString("id").orEmpty()
             MachineDetailScreen(
+                onImported = { nav.navigate(Routes.analyzing(id)) },
                 onBack = { nav.popBackStack() },
                 onStart = { nav.navigate(Routes.model(id)) },
                 onTrend = { nav.navigate(Routes.trend(id)) },
