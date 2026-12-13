@@ -20,7 +20,7 @@ import wave
 import winsound
 from pathlib import Path
 
-PKG = 'com.factoryguardian.sound'
+PKG = 'com.factoryguardian.sound.resnet18.integration'  # 디버그 빌드 앱 ID(android/README.md)
 os.environ['MSYS_NO_PATHCONV'] = '1'
 
 

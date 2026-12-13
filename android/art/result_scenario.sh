@@ -10,7 +10,7 @@ export MSYS_NO_PATHCONV=1
 ADB="${ADB:-/c/Users/rhksd/AppData/Local/Android/Sdk/platform-tools/adb.exe}"
 WAV="$1"
 OUT="${2:-$(dirname "$0")/screens/result}"
-PKG=com.factoryguardian.sound
+PKG=com.factoryguardian.sound.resnet18.integration  # 디버그 빌드 앱 ID
 mkdir -p "$OUT"
 ts() { python -c "import datetime as d; print(int(d.datetime($1, tzinfo=d.timezone(d.timedelta(hours=9))).timestamp()*1000))"; }
 
@@ -20,7 +20,7 @@ ts() { python -c "import datetime as d; print(int(d.datetime($1, tzinfo=d.timezo
 "$ADB" shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 "$ADB" shell pm grant $PKG android.permission.CAMERA
 "$ADB" shell pm grant $PKG android.permission.RECORD_AUDIO
-"$ADB" shell am start -W -n $PKG/.MainActivity --es route home >/dev/null; sleep 3; "$ADB" shell am force-stop $PKG
+"$ADB" shell am start -W -n $PKG/com.factoryguardian.sound.MainActivity --es route home >/dev/null; sleep 3; "$ADB" shell am force-stop $PKG
 "$ADB" shell mkdir -p /data/local/tmp/fg
 "$ADB" shell run-as $PKG mkdir -p files/test
 for f in "$WAV"/*.wav; do
@@ -37,7 +37,7 @@ done
 
 run() {
   "$ADB" shell am force-stop $PKG
-  "$ADB" shell am start -W -n $PKG/.MainActivity --es analyze /data/user/0/$PKG/files/test/$1 --es machine $2 --el at $3 >/dev/null
+  "$ADB" shell am start -W -n $PKG/com.factoryguardian.sound.MainActivity --es analyze /data/user/0/$PKG/files/test/$1 --es machine $2 --el at $3 >/dev/null
   sleep 6
   echo "판정: $1 → $2"
 }
@@ -51,7 +51,7 @@ run Healthy_R199.wav AC-02 "$(ts "2026,11,11,9,20")"
 # 캡처: 보통 화면(첫 화면) + 세로로 긴 화면(전체 스크롤 내용)
 shot() { # route name wait
   "$ADB" shell am force-stop $PKG
-  "$ADB" shell am start -W -n $PKG/.MainActivity --es route "$1" >/dev/null
+  "$ADB" shell am start -W -n $PKG/com.factoryguardian.sound.MainActivity --es route "$1" >/dev/null
   sleep "$3"
   "$ADB" exec-out screencap -p > "$OUT/$2.png"
   echo "캡처: $2"

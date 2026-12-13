@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
         // 디버그 빌드에서만: 화면 캡처·시연을 위해 특정 화면으로 바로 이동(adb shell am start ... --es route result/AC-01)
         var debugRoute = if (BuildConfig.DEBUG) intent.getStringExtra("route") else null
         // 디버그 빌드에서만: 녹음 대신 WAV 파일로 판정해 Python 엔진과 결과를 맞춰 본다
-        // (파일은 run-as로 앱 전용 저장소에 넣는다: --es analyze /data/user/0/com.factoryguardian.sound/files/test/x.wav --es machine AC-01)
+        // (파일은 run-as로 앱 전용 저장소에 넣는다: --es analyze /data/user/0/com.factoryguardian.sound.resnet18.integration/files/test/x.wav --es machine AC-01)
         val file = if (BuildConfig.DEBUG) intent.getStringExtra("analyze") else null
         if (file != null && savedInstanceState == null) {
             val machine = intent.getStringExtra("machine") ?: "AC-01"

@@ -15,11 +15,11 @@ fi
 for item in "${ROUTES[@]}"; do
   route="${item%%:*}"; wait="${item##*:}"
   name=$(echo "$route" | tr '/' '_')
-  "$ADB" shell am force-stop com.factoryguardian.sound
+  "$ADB" shell am force-stop com.factoryguardian.sound.resnet18.integration
   if [ "$route" = "login" ]; then
-    "$ADB" shell am start -W -n com.factoryguardian.sound/.MainActivity >/dev/null
+    "$ADB" shell am start -W -n com.factoryguardian.sound.resnet18.integration/com.factoryguardian.sound.MainActivity >/dev/null
   else
-    "$ADB" shell am start -W -n com.factoryguardian.sound/.MainActivity --es route "$route" >/dev/null
+    "$ADB" shell am start -W -n com.factoryguardian.sound.resnet18.integration/com.factoryguardian.sound.MainActivity --es route "$route" >/dev/null
   fi
   sleep "$wait"
   "$ADB" shell cmd statusbar collapse >/dev/null 2>&1

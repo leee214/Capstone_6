@@ -7,7 +7,7 @@ export MSYS_NO_PATHCONV=1
 ADB="${ADB:-/c/Users/rhksd/AppData/Local/Android/Sdk/platform-tools/adb.exe}"
 PART="${1:-all}"
 OUT="${2:-$(dirname "$0")/screens/app}"
-PKG=com.factoryguardian.sound
+PKG=com.factoryguardian.sound.resnet18.integration  # 디버그 빌드 앱 ID
 F=/data/user/0/$PKG/files/test
 mkdir -p "$OUT"
 for c in "enter" "clock -e hhmm 0912" "battery -e level 100 -e plugged false" "network -e wifi show -e level 4" "notifications -e visible false"; do
@@ -20,7 +20,7 @@ ts() { python -c "import datetime as d; print(int(d.datetime($1, tzinfo=d.timezo
 go() { # 이름 대기초 [am start 인자...]
   local name="$1" wait="$2"; shift 2
   "$ADB" shell am force-stop $PKG
-  "$ADB" shell am start -W -n $PKG/.MainActivity "$@" >/dev/null
+  "$ADB" shell am start -W -n $PKG/com.factoryguardian.sound.MainActivity "$@" >/dev/null
   sleep "$wait"
   "$ADB" exec-out screencap -p > "$OUT/$name.png"
   echo "$name $(stat -c %s "$OUT/$name.png")"

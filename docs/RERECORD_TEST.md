@@ -98,7 +98,7 @@ python sound/rerecord_playlist.py
 ## 3. 준비
 
 1. 휴대폰: 설정 → 휴대전화 정보 → 빌드 번호 7번 → 개발자 옵션 → USB 디버깅 켜기 → USB 연결 → "허용".
-2. 앱 설치: `android/art/build_install.ps1`(빌드와 설치) 또는 `adb install -r <app-debug.apk>`.
+2. 앱 설치: `android/art/build_install.ps1`(빌드와 설치) 또는 `adb install -r <app-resnet-debug.apk>`.
 3. 앱: 로그인(입력값 그대로) → 마이크 권한 허용 → 홈의 공기압축기 설비.
 4. 결과 자동 수집(선택): 노트북에서
 
@@ -108,7 +108,7 @@ python sound/rerecord_playlist.py
    ```
 
    앱 설정의 서버 주소를 `http://127.0.0.1:8765/api/`로 한다. 녹음 WAV와 판정 JSON이 `<결과 폴더>/audio`, `inspections`에 모인다.
-   자동 수집이 안 되면 앱 내부 녹음을 꺼낸다(디버그 빌드): `adb exec-out run-as com.factoryguardian.sound tar -c files/recordings > recordings.tar`
+   자동 수집이 안 되면 앱 내부 녹음을 꺼낸다(디버그 빌드): `adb exec-out run-as com.factoryguardian.sound.resnet18.integration tar -c files/recordings > recordings.tar`
 5. 배치: 조용한 방, 휴대폰 아래쪽 마이크를 스피커로 향하게 10~20 cm에 고정. 음량은 처음에 정하고 바꾸지 않는다(녹음 화면에 클리핑이 뜨면 줄인다).
 
 ## 4. 녹음

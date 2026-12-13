@@ -19,7 +19,7 @@ import winsound
 from pathlib import Path
 
 os.environ['MSYS_NO_PATHCONV'] = '1'
-PKG = 'com.factoryguardian.sound'
+PKG = 'com.factoryguardian.sound.resnet18.integration'  # 디버그 빌드 앱 ID(android/README.md)
 LIVE = Path.home() / 'fg-data' / 'sound' / 'demo_live' / '3_시연'
 # 시연 파일(정답표 순서로 미리 고정, docs/DEMO_LIVE.md 5절)
 TESTS = [('1_정상.wav', '정상', '02'), ('2_역지밸브.wav', '역지 밸브', '03'), ('3_정상.wav', '정상', '10'),
