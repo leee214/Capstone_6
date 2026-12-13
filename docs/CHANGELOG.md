@@ -712,3 +712,27 @@
 - **완성본 수정(재촬영 없음)**: (1) 휴대폰 화면 녹화의 '녹음 위치 맞추기' 화면에 카메라 미리보기(방 모습)가 반투명하게 보여, 각 점검의 그 구간(화면 녹화 구간 시작 3.6초 뒤 ~ 녹음 버튼 0.5초 뒤, 실측으로 정함) 동안 휴대폰 화면 위쪽 58%를 강하게 흐리게 하고 '카메라 미리보기 가림(개인 공간)'을 표시했다. (2) 판정 4초 뒤부터 다음 재생 2초 전까지의 화면 이동 구간을 4배속으로 줄이고 '▶▶ 4배속 · 화면 이동 구간'을 표시했다(재생·녹음·판정은 실제 속도, 오른쪽 위 시계는 실제 경과 시간). 영상 문구를 '화면 이동 구간만 빨리 감기', '카메라 미리보기는 가렸습니다'로 바꿨다. 결과 164초.
 - **가림 방식 변경**: 흐림과 '개인 공간' 표시 대신, 앱 시연 입력(`--es demoCamera spot`, 카메라 미리보기 자리에 등록 사진)으로 띄운 같은 '녹음 위치 맞추기' 화면 캡처(`take2/guide_cover.png`)로 그 구간 휴대폰 화면 위쪽 58%를 덮었다. 캡처의 상태 표시줄(시각이 촬영 때와 다름)은 아래 벽 배경으로 채웠다. 아래 설정 시트는 실제 녹화 그대로다. 결과 화면 안내를 '위치 맞추기 화면의 카메라 미리보기는 등록 사진으로 가렸습니다'로 바꿨다. `compose.py`는 `guide_cover.png`가 있으면 덮고, 없으면 흐리게 한다.
 - **영상 문구 수정(사용자 요청)**: 시작 화면을 '실제 서비스와 같은 방식으로 현장 등록을 진행' 중심으로 바꿨다. 원인 분류는 '고장 7종 대상, 이번 시연은 현장 녹음한 역지 밸브·토출 밸브로 학습, 나머지 5종도 같은 방식으로 추가'로 적었다(시연 분류기가 실제로 학습한 것은 정상·역지 밸브·토출 밸브이므로 '7종 모두 구분'으로는 적지 않았다). 결과 화면의 빨리 감기·미리보기 가림 안내 문장은 뺐다(빨리 감기는 화면의 4배속 표시와 위쪽 알약 문구로 남는다).
+
+## 2026-12-13
+
+### 65. 팀원 ResNet-18 압축기 원인 분류 앱 병합
+- **무엇을**: 팀원이 11/27 비교 시연에 쓴 ResNet-18 앱(`FactoryGuardian-ResNet18-GitHub.zip`).
+  - `engine/CompressorResNet.kt`: 로그 멜 전처리, ONNX Runtime 추론(`app/src/resnet/assets/engine/compressor-resnet18-e11.onnx`, 44.7 MB, epoch 11)
+  - 압축기(IIT 기준, 분류기 `rf_compressor`)는 ResNet-18로 원인 8종 확률을 내고, 기본 조건 T² 경보 뒤 정상 확률·주변 소음 기준(`baseline_compressor_ambient_v1.json`)으로 다시 확인한다.
+  - 제품 변형 `resnet`(앱 ID `com.factoryguardian.sound.resnet18`, 디버그 `.integration`), 디버그 동기화 서버 기본값 `http://localhost:18080/api/`, 비교용 WAV 불러오기, 라우팅·짝 입력 단위시험, IIT 데이터 이용조건 고지(`notices/`)
+  - `baseline_compressor_iit.json`에 `speaker_*` 조건 3개가 들어갔다.
+- **어떻게**: zip의 앱이 9365cf5(11/11) 상태를 바탕으로 한 것을 파일 비교로 확인했다(다른 커밋보다 차이가 가장 적음). 9365cf5에서 `team/resnet18` 브랜치를 만들어 zip 내용을 그대로 커밋하고(f044264), main에 3-way 병합했다(충돌 없음). 그래서 main의 새 설비 관리한계 수정(looRefitT2), 설비별 원인 분류기 동기화, 127.0.0.1 평문 연결은 유지된다. `.gitignore`의 `*.onnx`에 앱 가중치 폴더만 예외를 두어 가중치 파일을 올렸다(GitHub 100 MB 제한 아래).
+- **결과**: `:app:testResnetDebugUnitTest` 16개 통과(재생 데이터 ZIP이 필요한 `CompressorRoutingTest` 2개 건너뜀), `:app:assembleResnetDebug` 성공(APK 165 MB).
+- **함께 바꾼 것**: 앱 ID·Gradle 작업 이름이 바뀌어 시연·캡처 도구(`tools/demo_play.py`, `tools/demo_video/record.py`, `art/*.sh`, `art/build_install.ps1`)와 문서(`DEMO_LIVE.md`, `RERECORD_TEST.md`)의 앱 ID·APK 경로를 새 이름으로 고쳤다. 앱 ID와 클래스 패키지가 달라져 `am start`는 전체 클래스 이름(`.../com.factoryguardian.sound.MainActivity`)을 쓴다.
+- **미확인**: ResNet-18 학습에 쓴 데이터 분할(시험 데이터 제외 여부)과 성능 수치는 zip에 없어 확인하지 못했다. 설계서(`B_SOUND_DESIGN.md`)에 ResNet-18 절을 넣는 것은 팀원 자료를 받은 뒤 한다. 바뀐 앱 ID로 실제 휴대폰 시연 도구를 돌려 보는 것은 미실시.
+- **왜 맞는지**: 3-way 병합이라 양쪽 변경이 모두 남고, 같은 코드로 빌드·단위시험을 직접 돌려 확인했다.
+
+### 66. GitHub 저장소 정리
+- **무엇을**: 첫 화면과 저장소 구성.
+  - `README.md`: 개요·주요 기능·시스템 구성(Mermaid)·주요 결과(휴대폰 실측 포함)·시작하기·저장소 구조·문서 목록·데이터 이용조건. 앱 결과 화면과 점검 흐름 그림을 넣었다.
+  - `android/README.md`(새 파일): 앱 기술 구성, 화면·진단 흐름, 빌드 변형·앱 ID, 폴더 구조. 팀원 zip의 README 내용을 합쳤다.
+  - `CONTRIBUTING.md`(새 파일): 브랜치 접두사, Pull Request, Conventional Commits, 변경 기록·데이터 규칙
+  - `.github/`: CI(`ci.yml`: 앱 단위시험·디버그 APK 빌드, Python 문법 검사), PR 템플릿, 이슈 템플릿(버그·제안)
+  - `.gitattributes`: 줄 끝(LF 저장, `gradlew` LF, `*.bat` CRLF), 바이너리 지정, `docs/`·`reports/`를 언어 통계에서 제외. `android/gradlew`에 실행 권한.
+- **옮긴 파일**: `outputs/pm-gantt-20261111/Factory_Guardian_Gantt.{pdf,xlsx}` → `docs/pm/`, `docs/reports/audio_dataset_survey_2026-10-24.md` → `docs/research/`(`docs/report/`와 이름이 헷갈려서). 지운 파일: `android/README_RESNET18.md`(내용은 `android/README.md`로 합침).
+- **왜**: GitHub 저장소도 평가 대상이라, 처음 보는 사람이 첫 화면에서 무엇을 만들었고 어떻게 실행하는지 알 수 있게 했다. 라이선스 파일은 팀이 정할 일이라 넣지 않았다.

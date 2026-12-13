@@ -1,0 +1,19 @@
+# 줄 끝: 저장소에는 LF로 저장하고, 내려받을 때 각 OS에 맞춘다.
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+
+# 바이너리
+*.onnx binary
+*.glb binary
+*.jar binary
+*.png binary
+*.webp binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+
+# GitHub 언어 통계에서 문서·결과물은 빼고 코드만 센다.
+docs/** linguist-documentation
+reports/** linguist-documentation
