@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.factoryguardian.sound.BuildConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -42,7 +43,7 @@ class SettingsStore @Inject constructor(@ApplicationContext private val context:
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
         AppSettings(
-            serverUrl = p[K.server] ?: "",
+            serverUrl = p[K.server] ?: BuildConfig.DEFAULT_SYNC_SERVER,
             inspector = p[K.inspector] ?: "현장 담당자",
             company = p[K.company] ?: "OO정밀(주)",
             site = p[K.site] ?: "1공장",

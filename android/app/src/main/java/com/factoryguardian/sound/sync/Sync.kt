@@ -11,6 +11,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.factoryguardian.sound.BuildConfig
 import com.factoryguardian.sound.data.BandJson
 import com.factoryguardian.sound.data.BaselineStore
 import com.factoryguardian.sound.data.CauseJson
@@ -122,7 +123,10 @@ class SyncScheduler @Inject constructor(@ApplicationContext private val context:
     /** 저장할 때마다 부른다. 이미 예약·실행 중이면 그 작업이 대기열 전체를 처리한다. now = 사용자가 '지금 동기화'를 누름. */
     fun enqueue(now: Boolean = false) {
         val req = OneTimeWorkRequestBuilder<SyncWorker>()
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            // 통합 시험 빌드는 USB adb reverse 경로를 사용한다.
+            .setConstraints(Constraints.Builder().apply {
+                if (BuildConfig.DEFAULT_SYNC_SERVER.isEmpty()) setRequiredNetworkType(NetworkType.CONNECTED)
+            }.build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
         wm.enqueueUniqueWork(WORK, if (now) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, req)

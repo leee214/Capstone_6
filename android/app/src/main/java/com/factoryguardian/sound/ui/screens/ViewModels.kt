@@ -46,6 +46,7 @@ class HomeViewModel @Inject constructor(repo: FgRepository) : ViewModel() {
 @HiltViewModel
 class MachineViewModel @Inject constructor(
     private val repo: FgRepository,
+    private val comparisonPipeline: InspectionPipeline,
     private val session: InspectionSession,
     private val sync: SyncScheduler,
     private val settings: SettingsStore,
@@ -61,6 +62,25 @@ class MachineViewModel @Inject constructor(
 
     /** 점검 시작: 선택한 운전 조건을 녹음 화면에 넘긴다. */
     fun startInspection(conditionId: String) = session.start(id, conditionId)
+
+    suspend fun importComparison(context: Context, uri: android.net.Uri) {
+        val rec = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val resolver = context.contentResolver
+            val name = resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                if (it.moveToFirst()) it.getString(0) else null
+            } ?: "WAV"
+            val wav = requireNotNull(resolver.openInputStream(uri)).use {
+                com.factoryguardian.sound.engine.ComparisonWav.read(it)
+            }
+            val audio = if (wav.sampleRate == 16000) wav.samples else
+                com.factoryguardian.sound.engine.Dsp.resamplePoly(wav.samples, 16000, wav.sampleRate)
+            AudioCapture.Result(audio, DoubleArray(0), wav.sampleRate, "비교 WAV · $name · 첫 %.3f초".format(audio.size/16000.0), false)
+        }
+        session.start(id, "default")
+        session.recording = rec
+        session.fromFile = true
+        session.quality = comparisonPipeline.quality(rec, checkLength = false)
+    }
 
     /** 수리 결과를 저장한다. afterRecord = true이면 같은 조건으로 수리 후 녹음을 이어서 한다. */
     fun saveRepair(cause: String, action: String, photoPath: String?, inspectionId: String?, conditionId: String?, afterRecord: Boolean, done: (repairId: String) -> Unit) {

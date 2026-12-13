@@ -189,6 +189,14 @@ fun ResultScreen(onClose: () -> Unit, onTrend: () -> Unit, onRepair: () -> Unit,
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState(), enabled = !lock)) {
             Header(r, level, part, onClose, share)
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (r.comparisonTop != null && r.comparisonGated != null) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                        Text(androidx.compose.ui.res.stringResource(com.factoryguardian.sound.R.string.comparison_name),
+                            color = Rp.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("8종 분류 1순위   ${r.comparisonTop}" + "  · 표 기준", color = Rp.body)
+                        Text("기본 T² 결합 판정   ${r.comparisonGated}", color = Rp.body)
+                    }
+                }
                 ModelCard(r, part, top?.probability) { lock = it }
                 SummaryCard(r, level, part, top?.probability, prev)
                 if (r.bands.isNotEmpty()) EvidenceCard(r, level, part)
@@ -624,7 +632,10 @@ private fun ChecklistCard(r: InspectionResult, part: Part?) {
 private fun Footer(r: InspectionResult) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
         Text("녹음 ${r.sourceLabel} · 품질 ${r.qualityScore}점 · 휴대폰 분석 ${r.analyzedOnDeviceMs} ms", color = Rp.sub, fontSize = 12.sp, lineHeight = 18.sp)
-        Text("정상 기준 ${r.machine.baselineTitle ?: "-"} · T² %.1f / 관리한계 %.1f".format(r.t2, r.ucl), color = Rp.sub, fontSize = 12.sp, lineHeight = 18.sp)
+        Text("적용 기준 ${r.condition.name} · T² %.1f / 관리한계 %.1f".format(r.t2, r.ucl), color = Rp.sub, fontSize = 12.sp, lineHeight = 18.sp)
+        r.normalProbability?.let { score ->
+            Text("원인 분류기의 정상 점수 %.1f%%".format(score * 100), color = Rp.body, fontSize = 14.sp)
+        }
         Spacer(Modifier.height(16.dp))
     }
 }

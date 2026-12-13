@@ -10,6 +10,7 @@ plugins {
 android {
     namespace = "com.factoryguardian.sound"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
         applicationId = "com.factoryguardian.sound"
@@ -17,9 +18,27 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "DEFAULT_SYNC_SERVER", "\"\"")
+    }
+
+    flavorDimensions += "engine"
+    productFlavors {
+        create("resnet") {
+            dimension = "engine"
+            applicationIdSuffix = ".resnet18"
+            resValue("string", "comparison_name", "압축기 점검 · ResNet-18")
+        }
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".integration"
+            versionNameSuffix = "-integration-auto1"
+            buildConfigField("String", "DEFAULT_SYNC_SERVER", "\"http://localhost:18080/api/\"")
+            ndk {
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -37,7 +56,7 @@ android {
     }
     testOptions {
         unitTests.all {
-            // 엔진 시험은 원본 데이터 zip(저장소 밖)을 읽는다. 위치는 docs/DATA.md와 같은 규칙
+            // 엔진 회귀 시험은 FG_DATA_SOUND에 지정한 외부 원본 데이터 ZIP을 읽는다.
             it.systemProperty("fg.data", System.getenv("FG_DATA_SOUND") ?: "${System.getProperty("user.home")}/fg-data/sound")
             it.maxHeapSize = "2g"
         }
@@ -71,6 +90,7 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.serialization)
     implementation(libs.okhttp)
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
     implementation(libs.serialization.json)
     implementation(libs.datastore.preferences)
     implementation(libs.camera.core)

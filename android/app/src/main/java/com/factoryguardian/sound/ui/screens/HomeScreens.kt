@@ -110,7 +110,7 @@ fun LoginScreen(onLogin: () -> Unit) {
                         Icon(Icons.Rounded.GraphicEq, null, tint = Teal500, modifier = Modifier.size(24.dp))
                     }
                     Spacer(Modifier.width(10.dp))
-                    Text("Factory Guardian", color = Color.White, style = MaterialTheme.typography.titleMedium)
+                    Text(androidx.compose.ui.res.stringResource(R.string.comparison_name), color = Color.White, style = MaterialTheme.typography.titleMedium)
                 }
                 Spacer(Modifier.height(22.dp))
                 Text("10초 녹음으로\n설비 상태를 확인하세요", color = Color.White, style = MaterialTheme.typography.headlineSmall)

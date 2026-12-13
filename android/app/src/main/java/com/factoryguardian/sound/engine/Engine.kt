@@ -105,6 +105,14 @@ class T2Engine(val baseline: BaselineFile) {
         val feats = (0 until n).map { w ->
             Dsp.clipFeatures(signal.copyOfRange(w * baseline.window_len, (w + 1) * baseline.window_len))
         }
+        return judgeFeatures(feats, cond.id, started)
+    }
+
+    /** Compare the same recorded windows with another reference without rerunning the FFT. */
+    fun judgeFeatures(feats: List<DoubleArray>, conditionId: String, started: Long = System.nanoTime()): Judgment {
+        val cond = condition(conditionId)
+        val n = feats.size
+        require(n > 0)
         val scores = feats.map { t2(it, cond.id) }
         val mean = DoubleArray(dim) { i -> feats.sumOf { it[i] } / n }
         return Judgment(

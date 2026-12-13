@@ -26,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AddAPhoto
@@ -98,19 +99,21 @@ import com.factoryguardian.sound.ui.theme.FgTheme
 @Composable
 fun TrendScreen(onBack: () -> Unit, onOpen: (String) -> Unit = {}, vm: MachineViewModel = hiltViewModel()) {
     val m = vm.machine.collectAsStateWithLifecycle().value ?: return
-    var cond by remember { mutableIntStateOf(0) }
+    val references = (m.history.asReversed().map { it.conditionId to it.conditionName } +
+        m.conditions.map { it.id to it.name }).distinctBy { it.first }
+    var selectedReference by remember(m.id) { mutableStateOf<String?>(null) }
     var period by remember { mutableIntStateOf(2) }
     val c = FgTheme.colors
     val day = 24L * 3600 * 1000
     val since = when (period) { 0 -> System.currentTimeMillis() - 31 * day; 1 -> System.currentTimeMillis() - 92 * day; else -> 0L }
-    val condId = m.conditions.getOrNull(cond)?.id
+    val condId = selectedReference ?: references.firstOrNull()?.first
     val records = m.history.filter { (condId == null || it.conditionId == condId) && it.createdAt >= since }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         TopBar("상태 추세", m.name, onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                m.conditions.forEachIndexed { i, oc ->
-                    FilterChip(cond == i, { cond = i }, { Text(oc.name) }, shape = RoundedCornerShape(12.dp),
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                references.forEach { (id, name) ->
+                    FilterChip(condId == id, { selectedReference = id }, { Text(name) }, shape = RoundedCornerShape(12.dp),
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer))
                 }
             }
