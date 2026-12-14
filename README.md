@@ -32,7 +32,13 @@
 
 휴대폰으로 공기압축기 소리를 10초 녹음해 판정과 원인 후보를 보여 주는 실제 시연입니다(2분 44초). 이미지를 누르면 영상이 열립니다.
 
-<a href="시연/시연영상.mp4"><img src="시연/thumbnail.jpg" alt="시연 영상: 휴대폰 녹음으로 설비 소리를 진단하는 장면" width="900"></a>
+
+
+https://github.com/user-attachments/assets/995faf0a-6e22-416a-97ac-3c8d3b26c62f
+
+
+
+
 
 ## ✨ 주요 기능
 
