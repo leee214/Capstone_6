@@ -736,3 +736,11 @@
   - `.gitattributes`: 줄 끝(LF 저장, `gradlew` LF, `*.bat` CRLF), 바이너리 지정, `docs/`·`reports/`를 언어 통계에서 제외. `android/gradlew`에 실행 권한.
 - **옮긴 파일**: `outputs/pm-gantt-20261111/Factory_Guardian_Gantt.{pdf,xlsx}` → `docs/pm/`, `docs/reports/audio_dataset_survey_2026-10-24.md` → `docs/research/`(`docs/report/`와 이름이 헷갈려서). 지운 파일: `android/README_RESNET18.md`(내용은 `android/README.md`로 합침).
 - **왜**: GitHub 저장소도 평가 대상이라, 처음 보는 사람이 첫 화면에서 무엇을 만들었고 어떻게 실행하는지 알 수 있게 했다. 라이선스 파일은 팀이 정할 일이라 넣지 않았다.
+
+## 2026-12-14
+
+### 시연 영상 추가
+- **무엇을**: `시연/시연영상.mp4`(Factory Guardian 휴대폰 녹음 설비 소리 진단 시연, 2분 44초).
+- **어떻게**: 원본(1280×720, 31.7 MB)을 960×540, H.264 2-pass 400 kbps, AAC 64 kbps 모노로 다시 인코딩했다. 길이와 소리는 그대로다.
+- **결과**: 9.5 MB.
+- **왜**: GitHub 무료 플랜에서 README·이슈에 넣어 바로 재생할 수 있는 영상은 10 MB까지라서 그 아래로 맞췄다.
